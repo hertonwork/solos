@@ -6,18 +6,18 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
-  <title>server — a static server for a single-page app, in one Node file</title>
+  <title>solos — a static server for a single-page app, in one Node file</title>
   <meta name="description" content="A zero-dependency Node web server for a single-page app: safe paths, brotli, caching, SPA fallback, PWA. Run npm start and you're serving. 100/100 Lighthouse out of the box.">
-  <link rel="canonical" href="https://server.herton.work/">
+  <link rel="canonical" href="https://solos.herton.work/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="server">
-  <meta property="og:title" content="server — one file, zero dependencies, 100/100 Lighthouse">
+  <meta property="og:site_name" content="solos">
+  <meta property="og:title" content="solos — one file, zero dependencies, 100/100 Lighthouse">
   <meta property="og:description" content="A Node web server for a single-page app that does what a static host does — safe paths, brotli, caching, SPA fallback, a PWA. Nothing to install.">
-  <meta property="og:url" content="https://server.herton.work/">
-  <meta property="og:image" content="https://server.herton.work/preview.jpg">
+  <meta property="og:url" content="https://solos.herton.work/">
+  <meta property="og:image" content="https://solos.herton.work/preview.jpg">
   <meta property="og:image:width" content="1000">
   <meta property="og:image:height" content="625">
   <meta name="twitter:card" content="summary_large_image">
@@ -91,10 +91,10 @@
 <body>
 
 <header class="wrap mx f ac g4 py4">
-  <a href="/" class="t4 b tt nu x">server</a>
+  <a href="/" class="t4 b tt nu x">solos</a>
   <nav class="f ac g4 md nw" aria-label="Site">
-    <a href="https://github.com/hertonwork/server" class="nu">GitHub</a>
-    <a href="https://www.npmjs.com/package/@labs_kai/server" class="nu">npm</a>
+    <a href="https://github.com/hertonwork/solos" class="nu">GitHub</a>
+    <a href="https://www.npmjs.com/package/@labs_kai/solos" class="nu">npm</a>
     <a href="https://minim.herton.work/" class="nu hd m-ib">minim</a>
     <a href="https://sscss.herton.work/" class="nu hd m-ib">sscss</a>
     <a class="r bs2 ci px4 py2 nu ib an-fx btn" href="#yours">Run it</a>
@@ -109,15 +109,15 @@
       <div class="an-rise">
         <h1>One file. Zero dependencies.</h1>
         <p class="t3 mt6">A Node web server for a single-page app that does what a static host does — safe paths, brotli, caching, SPA fallback, a PWA — and scores 100 in every Lighthouse category. Nothing to install: one command serves any folder.</p>
-        <pre class="r bs p4 mt6"><code>npx @labs_kai/server dist
+        <pre class="r bs p4 mt6"><code>npx @labs_kai/solos dist
 # → http://127.0.0.1:2211</code></pre>
-        <p class="f fw g2 mt6"><a class="r ba cw px4 py3 nu sb ib an-fx" href="https://github.com/hertonwork/server">View on GitHub</a> <a class="r bs2 ci px4 py3 nu sb ib an-fx btn" href="#does">What it does</a></p>
+        <p class="f fw g2 mt6"><a class="r ba cw px4 py3 nu sb ib an-fx" href="https://github.com/hertonwork/solos">View on GitHub</a> <a class="r bs2 ci px4 py3 nu sb ib an-fx btn" href="#does">What it does</a></p>
       </div>
       <div class="r2 bs p6 an-rise">
         <p class="t4 b mb4">Ask this server something</p>
         <!-- both notes share one grid cell and only their visibility toggles, so the cell is always as tall as the longer
              one: a note that appeared after load would push the page down -->
-        <p class="t1 mb4 notes"><span data-class="off:static">Each answer comes live from the server hosting this page. The line under the status is what simple-server answers, so here the two should agree.</span><span class="off" data-class="off:live">This copy is on a static host, so the answers below are the host's. The line under the status is what simple-server answers when you run npm start.</span></p>
+        <p class="t1 mb4 notes"><span data-class="off:static">Each answer comes live from the server hosting this page. The line under the status is what solos answers, so here the two should agree.</span><span class="off" data-class="off:live">This copy is on a static host, so the answers below are the host's. The line under the status is what solos answers when you run npm start.</span></p>
         <label>Request
           <select data-model="path" id="path">
             <option value="/" data-expect="200, the app shell">GET / — the app shell</option>
@@ -157,7 +157,7 @@
     <div class="wrap mx gr g8 m-c2 wr">
       <div class="sy4 an-rise">
         <h2>What a static host does.</h2>
-        <p>Everything a good static host does and a bare <code>http.createServer</code> doesn't. Two hundred lines, read in ten minutes: <a href="https://github.com/hertonwork/server/blob/main/lib/simple-server.js">lib/simple-server.js</a>. Its tests run over a real socket: <code>npm test</code>.</p>
+        <p>Everything a good static host does and a bare <code>http.createServer</code> doesn't. Two hundred lines, read in ten minutes: <a href="https://github.com/hertonwork/solos/blob/main/lib/solos.js">lib/solos.js</a>. Its tests run over a real socket: <code>npm test</code>.</p>
       </div>
       <dl class="gr g5 m-c2 an-rise">
         <div><dt class="sb">Safe paths</dt><dd class="t1 mt1">Every URL resolves inside <code>public/</code>. <code>../</code>, encoded dots, doubled slashes and dotfiles can't escape it; <code>/.well-known/</code> can.</dd></div>
@@ -235,11 +235,11 @@ npm run build        # site/ → public/ (this page, the service worker)</code><
         </div>
         <div class="sy4 an-rise">
           <p class="t4 b">Your agent</p>
-          <p>The repository is laid out for coding agents as much as for people. <code>AGENTS.md</code> explains the layout, the rules and the commands; <code>skills/simple-server</code> teaches an agent to build and verify a page the way this one was built; <code>npm run check</code> is the whole verification — tests, a static preflight of the pages, Lighthouse against the real server. And the server speaks MCP: started with <code>MCP=1</code>, an agent can list and read what it serves and see exactly how it answers any path.</p>
-          <pre class="r bg p4"><code>npx skills add hertonwork/server
+          <p>The repository is laid out for coding agents as much as for people. <code>AGENTS.md</code> explains the layout, the rules and the commands; <code>skills/solos</code> teaches an agent to build and verify a page the way this one was built; <code>npm run check</code> is the whole verification — tests, a static preflight of the pages, Lighthouse against the real server. And the server speaks MCP: started with <code>MCP=1</code>, an agent can list and read what it serves and see exactly how it answers any path.</p>
+          <pre class="r bg p4"><code>npx skills add hertonwork/solos
 npm run check        # tests + preflight (+ Lighthouse)
 MCP=1 npm start
-claude mcp add --transport http server \
+claude mcp add --transport http solos \
   http://127.0.0.1:2211/mcp</code></pre>
         </div>
       </div>

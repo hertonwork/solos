@@ -11,7 +11,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createServer } from '../lib/simple-server.js';
+import { createServer } from '../lib/solos.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const run = (cmd, args, opts = {}) => new Promise((resolve) => {
@@ -48,11 +48,11 @@ if (!process.argv.includes('--no-lighthouse')) {
   // Chrome's first launch on a fresh machine (a CI runner) builds its font cache and profile during the first page's
   // layout — on one run that was 1.4 s of blocking time on a page that measures 0 the moment after. Load the page once
   // with the cheapest category before anything is measured, so the audits see Chrome, not its first start.
-  const warm = await run('lighthouse', [url, '--only-categories=seo', '--quiet', '--output=json', '--output-path=/tmp/simple-server-lh-warmup.json', '--chrome-flags=--headless=new --no-sandbox --disable-gpu'], { stdio: ['ignore', 'ignore', 'ignore'] });
+  const warm = await run('lighthouse', [url, '--only-categories=seo', '--quiet', '--output=json', '--output-path=/tmp/solos-lh-warmup.json', '--chrome-flags=--headless=new --no-sandbox --disable-gpu'], { stdio: ['ignore', 'ignore', 'ignore'] });
   if (warm.error) console.log(warm.error.code === 'ENOENT' ? 'lighthouse is not installed (npm i -g lighthouse) — skipped' : `lighthouse: ${warm.error.message}`);
   const perfMin = Number(process.env.LH_PERF_MIN) || 100;   // shared CI runners are noisy by a point or two; locally it is 100
   const audit = async (preset, multiplier) => {
-    const out = `/tmp/simple-server-lh-${preset}.json`;
+    const out = `/tmp/solos-lh-${preset}.json`;
     const args = [url, '--output=json', `--output-path=${out}`, '--quiet', '--chrome-flags=--headless=new --no-sandbox --disable-gpu'];
     if (preset === 'desktop') args.push('--preset=desktop');
     if (multiplier) args.push(`--throttling.cpuSlowdownMultiplier=${multiplier}`);

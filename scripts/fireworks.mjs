@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createServer } from '../lib/simple-server.js';
+import { createServer } from '../lib/solos.js';
 
 const { chromium } = await import('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import http from 'node:http';
-import { createServer } from '../lib/simple-server.js';
+import { createServer } from '../lib/solos.js';
 
 let dir, server, base;
 const big = 'x'.repeat(5000);
@@ -23,7 +23,7 @@ const raw = (p, headers = {}) => new Promise((resolve, reject) => {
 });
 
 before(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'simple-server-'));
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'solos-'));
   const pub = path.join(dir, 'public');
   await fs.mkdir(path.join(pub, 'docs'), { recursive: true });
   await fs.mkdir(path.join(pub, '.well-known'), { recursive: true });
@@ -226,4 +226,10 @@ test('a file that vanishes between requests does not take the server down', asyn
   await fs.rm(p);
   assert.equal((await get('/gone.txt')).status, 404);
   assert.equal((await get('/')).status, 200);
+});
+
+test('the old file name still gives the same server', async () => {
+  const [now, old] = await Promise.all([import('../lib/solos.js'), import('../lib/simple-server.js')]);
+  assert.deepEqual(Object.keys(old).sort(), Object.keys(now).sort());
+  assert.equal(old.createServer, now.createServer);
 });

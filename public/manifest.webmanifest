@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "server",
-  "short_name": "server",
+  "name": "solos",
+  "short_name": "solos",
   "description": "A static web server for a single-page app, in one Node file, with nothing to install.",
   "lang": "en",
   "dir": "ltr",

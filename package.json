@@ -1,16 +1,16 @@
 {
-  "name": "@labs_kai/server",
-  "version": "2.0.0",
+  "name": "@labs_kai/solos",
+  "version": "2.1.0",
   "description": "Zero-dependency Node static server for a single-page app: safe paths, brotli, caching, SPA fallback, PWA. 100/100 Lighthouse out of the box, agent-friendly, with an optional MCP endpoint.",
   "type": "module",
-  "main": "lib/simple-server.js",
+  "main": "lib/solos.js",
   "exports": {
-    ".": "./lib/simple-server.js",
+    ".": "./lib/solos.js",
     "./mcp": "./lib/mcp.js",
     "./package.json": "./package.json"
   },
   "bin": {
-    "server": "server.js"
+    "solos": "server.js"
   },
   "files": [
     "lib",
@@ -37,11 +37,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hertonwork/server.git"
+    "url": "git+https://github.com/hertonwork/solos.git"
   },
-  "homepage": "https://server.herton.work",
+  "homepage": "https://solos.herton.work",
   "bugs": {
-    "url": "https://github.com/hertonwork/server/issues"
+    "url": "https://github.com/hertonwork/solos/issues"
   },
   "keywords": [
     "static-server",

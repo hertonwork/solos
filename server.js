@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// The command line: `npm start` in this repository, or `npx @labs_kai/server [folder]` anywhere.
+// The command line: `npm start` in this repository, or `npx @labs_kai/solos [folder]` anywhere.
 //
-//   npx @labs_kai/server dist --port 8080
+//   npx @labs_kai/solos dist --port 8080
 //
 // Flags win over environment variables, which win over the defaults:
 //
@@ -15,13 +15,13 @@
 //                                    Behind nginx or Caddy leave them out: the proxy terminates TLS.
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer } from './lib/simple-server.js';
+import { createServer } from './lib/solos.js';
 
 const env = process.env;
 const on = (v) => /^(1|true|yes)$/i.test(v || '');
-const fail = (message) => { console.error(`server: ${message}`); process.exit(1); };
+const fail = (message) => { console.error(`solos: ${message}`); process.exit(1); };
 
-const help = `Usage: npx @labs_kai/server [folder] [options]
+const help = `Usage: npx @labs_kai/solos [folder] [options]
 
 Serves a folder (default: ./public if it exists, else the current folder) at http://127.0.0.1:2211:
 safe paths, brotli/gzip, caching, ETags, SPA fallback for extension-less paths, security headers.
@@ -34,7 +34,7 @@ safe paths, brotli/gzip, caching, ETags, SPA fallback for extension-less paths, 
       --version       print the version
 
 HTTPS: when key.pem and cert.pem (or TLS_KEY and TLS_CERT) exist, it speaks https.
-https://github.com/hertonwork/server`;
+https://github.com/hertonwork/solos`;
 
 // a dozen flags don't need a parser library
 const args = process.argv.slice(2);
@@ -77,8 +77,8 @@ server.listen(port, host, () => {
   const shown = host.includes(':') ? `[${host}]` : host;
   const base = `${tls ? 'https' : 'http'}://${shown}:${server.address().port}`;
   const folder = path.relative(process.cwd(), path.resolve(publicDir)) || '.';
-  console.info(`server  ${base}  serving ${folder.startsWith('..') ? path.resolve(publicDir) : './' + folder.replace(/^\.\/?/, '')}${verbose ? '  (verbose)' : ''}`);
-  if (mcp) console.info(`mcp     ${base}/mcp  →  claude mcp add --transport http server ${base}/mcp`);
+  console.info(`solos  ${base}  serving ${folder.startsWith('..') ? path.resolve(publicDir) : './' + folder.replace(/^\.\/?/, '')}${verbose ? '  (verbose)' : ''}`);
+  if (mcp) console.info(`mcp     ${base}/mcp  →  claude mcp add --transport http solos ${base}/mcp`);
 });
 
 server.on('error', (err) => {

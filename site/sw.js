@@ -8,7 +8,7 @@
 //             other files  → cache first, refreshed in the background (stale-while-revalidate)
 //   message   'skip' → activate the waiting version now (the page's "Reload" button)
 const VERSION = '__VERSION__';
-const CACHE = 'simple-server-' + VERSION;
+const CACHE = 'solos-' + VERSION;
 const PRECACHE = __PRECACHE__;
 const SHELL = '/index.html';
 
