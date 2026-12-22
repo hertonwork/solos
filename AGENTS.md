@@ -23,7 +23,7 @@ verifies everything.
 | `scripts/shots.mjs`, `scripts/fireworks.mjs` | manifest screenshots + `preview.jpg`, and the Lighthouse fireworks GIF, both from this server (need Playwright, the GIF also `lighthouse` and ImageMagick; dev-only) | yes |
 | `package.json` | published as `@labs_kai/solos`: only `lib/`, `server.js`, README and LICENSE ship (16 KB); the `solos` bin is what `npx @labs_kai/solos` runs | yes |
 | `.github/workflows/publish.yml` | a published GitHub release `vX.Y.Z` → tests, tag = package.json version, `npm publish --provenance` (secret `NPM_TOKEN`) | yes |
-| `.github/workflows/ci.yml`, `pages.yml` | CI runs `npm run check` on every PR; Pages publishes `public/` to server.herton.work on every push to `main` | yes |
+| `.github/workflows/ci.yml`, `pages.yml` | CI runs `npm run check` on every PR; Pages publishes `public/` to solos.herton.work on every push to `main` | yes |
 | `skills/solos/` | the agent skill: how to use this server for a project and how to build and verify a page the way this one was | yes |
 
 ## Commands
@@ -72,7 +72,7 @@ npm run fireworks       # public/lighthouse.gif (Playwright + lighthouse + Image
 - **Design as a decision.** Large type in the system font, sections that each have their own composition, surfaces
   separated by a tone step, no gradients, hairlines or emoji in content, one accent action per screen. The rules are
   `references/design.md` in the minim page skill; the page follows them.
-- **server.herton.work is GitHub Pages, not this server.** It serves `public/` statically, so there `/api/health` is a
+- **solos.herton.work is GitHub Pages, not this server.** It serves `public/` statically, so there `/api/health` is a
   404 and the page shows its static-host notes (that is by design — don't "fix" them away). Headers, compression, the
   SPA fallback and the routes are only seen where `npm start` runs; measure those locally with `npm run check`.
 - **Releasing.** Bump `version` in `package.json` in a PR; after it merges, publish a GitHub release tagged `v<version>`.

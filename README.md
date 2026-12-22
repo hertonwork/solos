@@ -15,7 +15,7 @@ It used to be called *server*. The old package, `@labs_kai/server`, stays on npm
 <img src="public/lighthouse.gif" alt="Lighthouse: 100 Performance, 100 Accessibility, 100 Best Practices, 100 SEO — with fireworks" width="800">
 </p>
 
-Live at **[server.herton.work](https://server.herton.work)** — that copy is GitHub Pages serving `public/`, so the
+Live at **[solos.herton.work](https://solos.herton.work)** — that copy is GitHub Pages serving `public/`, so the
 live-status panel says so; clone it and `npm start` to see the server itself answer.
 
 ## Run it

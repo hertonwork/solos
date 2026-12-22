@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes public/ to GitHub Pages (server.herton.work) on every push to main.
+# Publishes public/ to GitHub Pages (solos.herton.work) on every push to main.
 # Pages is a static host: the page shows its "static host" notes there; the server itself runs wherever `npm start` runs.
 # One-time setup in the repository: Settings → Pages → Source: "GitHub Actions" (configure-pages tries to do it for you).
 on:
