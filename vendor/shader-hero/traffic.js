@@ -1,5 +1,5 @@
 // Scene: traffic — a floor of lanes running to a horizon, with pulses of light moving along them: requests going in
-// toward the glow where the lanes meet, responses coming back out in a second color. Built for the server page (a band
+// toward the glow where the lanes meet, responses coming back out in a second color. Built for the solos page (a band
 // at the bottom of the hero, like the ocean). Lines stay one pixel wide at every depth and fade before they could
 // alias near the horizon; transparent everywhere else, so the page background shows through.
 ({

@@ -6,7 +6,7 @@ import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-// sscss/motion — the animation utilities a Minim page needs, and nothing more. Transform and opacity only; every
+// sscss/motion — the animation utilities a minim page needs, and nothing more. Transform and opacity only; every
 // one of them is switched off under prefers-reduced-motion (the `reduced` rule is added once whenever any is used).
 // An entry is { css(sel), global? } : css() returns the rules for one selector, global is emitted once per page.
 
@@ -54,6 +54,9 @@ export const darkTokens = {
   ink: '#e6edf3', mut: '#9ca3af', bg: '#0d1117', sf: '#161b22', sf2: '#2a313b', acc: '#3fb950', acci: '#0d1117',
 };
 const vars = (t) => Object.entries(t).map(([k, v]) => `--${k}:${v}`).join(';');
+
+/** Goes first in the stylesheet a page gets, so people who read the page's source can find where it came from. */
+export const note = '/*! sscss herton.work */';
 
 /** Reset + tokens + automatic dark mode. The only CSS a page always carries. */
 export const core =
@@ -168,7 +171,7 @@ export const variants = {
 };
 
 /** A utility that sets a visible display (f, fc, gr, bk, ib) outranks the browser's own [hidden]{display:none}, so an
- *  element with both stays visible — Minim's data-show toggles `hidden`, and a hidden flex row would show anyway. Every
+ *  element with both stays visible — minim's data-show toggles `hidden`, and a hidden flex row would show anyway. Every
  *  page that uses such a utility gets this once; pages that don't, and the core, pay nothing. */
 export const hiddenWins = '[hidden]{display:none!important}';
 
@@ -186,7 +189,7 @@ export function ruleFor(cls) {
   return { rule, variant: m && m[1] !== 'h' ? m[1] : null, global };
 }
 
-/** CSS for a set of class names: core + their rules, media queries grouped, globals (motion, [hidden]) once. */
+/** CSS for a set of class names: note + core + their rules, media queries grouped, globals (motion, [hidden]) once. */
 export function cssFor(classes, { withCore = true } = {}) {
   const base = [], media = { m: [], l: [] }, unknown = [], globals = new Set();
   for (const c of [...new Set(classes)].sort()) {
@@ -195,12 +198,12 @@ export function cssFor(classes, { withCore = true } = {}) {
     if (r.rule) (r.variant ? media[r.variant] : base).push(r.rule);
     r.global.forEach((g) => globals.add(g));
   }
-  let css = (withCore ? core : '') + base.join('');
+  let css = (withCore ? note + core : '') + base.join('');
   for (const v of ['m', 'l']) if (media[v].length) css += variants[v].wrap(media[v].join(''));
   return { css: css + [...globals].join(''), unknown };
 }
 
-/** The class names an HTML document uses: class="…" inside tags, plus the classes Minim toggles from state with
+/** The class names an HTML document uses: class="…" inside tags, plus the classes minim toggles from state with
  *  data-class="cls:key cls2:key2" (they are not in any class attribute until the state flips, but the page needs
  *  their rules). <style> and <script> contents are skipped. */
 export function classesIn(html) {
