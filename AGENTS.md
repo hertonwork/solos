@@ -21,7 +21,7 @@ verifies everything.
 | `scripts/check.mjs` | the whole verification: tests, build (fails in CI when `public/` is stale), preflight, Lighthouse against this server | yes |
 | `scripts/vendor.mjs`, `vendor/` | the vendored tools: `minim.min.js` (minim), `sscss.mjs` (the CSS generator), `preflight.mjs` (the minim page checker), `shader-hero/` (the hero animation: the harness and the `traffic` scene from minim's shader-hero skill). Refresh with `npm run vendor` | vendored files: no, refresh them (a change to the scene goes to the skill in the minim repo first) |
 | `scripts/shots.mjs`, `scripts/fireworks.mjs` | manifest screenshots + `preview.jpg`, and the Lighthouse fireworks GIF, both from this server (need Playwright, the GIF also `lighthouse` and ImageMagick; dev-only) | yes |
-| `package.json` | published as `@labs_kai/solos`: only `lib/`, `server.js`, README and LICENSE ship (16 KB); the `server` bin is what `npx @labs_kai/solos` runs | yes |
+| `package.json` | published as `@labs_kai/solos`: only `lib/`, `server.js`, README and LICENSE ship (16 KB); the `solos` bin is what `npx @labs_kai/solos` runs | yes |
 | `.github/workflows/publish.yml` | a published GitHub release `vX.Y.Z` → tests, tag = package.json version, `npm publish --provenance` (secret `NPM_TOKEN`) | yes |
 | `.github/workflows/ci.yml`, `pages.yml` | CI runs `npm run check` on every PR; Pages publishes `public/` to server.herton.work on every push to `main` | yes |
 | `skills/solos/` | the agent skill: how to use this server for a project and how to build and verify a page the way this one was | yes |
