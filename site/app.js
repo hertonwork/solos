@@ -56,7 +56,7 @@
     }).observe({ type: 'paint', buffered: true });
   } catch { /* no paint timing: stays – */ }
 
-  // --- the process serving the page, when there is one (simple-server: /api/health; a static host: none) ----------
+  // --- the process serving the page, when there is one (solos: /api/health; a static host: none) ----------
   const span = (s) => s < 60 ? `${s}s` : s < 3600 ? `${s / 60 | 0}m ${s % 60}s` : s < 86400 ? `${s / 3600 | 0}h ${(s % 3600) / 60 | 0}m` : `${s / 86400 | 0}d ${(s % 86400) / 3600 | 0}h`;
   let polling = null;
   async function health() {
@@ -86,7 +86,7 @@
   $('install').addEventListener('click', async () => { if (!install) return; install.prompt(); await install.userChoice; install = null; app.canInstall = false; });
 
   let reg = null;
-  const version = async () => { const keys = await caches.keys(); app.cache = (keys.find((k) => k.startsWith('simple-server-')) || '').slice(14) || '–'; };
+  const version = async () => { const keys = await caches.keys(); app.cache = (keys.find((k) => k.startsWith('solos-')) || '').slice(6) || '–'; };
   const watch = (w) => w && w.addEventListener('statechange', () => {
     const waiting = w.state === 'installed' && navigator.serviceWorker.controller;   // a new version waits behind this page
     app.sw = waiting ? 'update waiting' : w.state === 'activated' ? 'active' : w.state;

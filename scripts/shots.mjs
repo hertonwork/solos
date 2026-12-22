@@ -6,7 +6,7 @@
 //   public/preview.jpg            1000×625   README preview
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createServer } from '../lib/simple-server.js';
+import { createServer } from '../lib/solos.js';
 
 const { chromium } = await import('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

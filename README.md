@@ -2,6 +2,8 @@
 
 A static web server for a single-page app, in one Node file, with nothing to install.
 
+It used to be called *server*. The old package, `@labs_kai/server`, stays on npm at 2.0.0; new versions are `@labs_kai/solos`.
+
 * **Simple setup** — `npm start`. No build step to run, no config file, no `npm install`.
 * **No npm dependencies** — `node:http`, `node:fs`, `node:zlib`. Not for running, building or testing.
 * **100/100 Lighthouse out of the box** — every category, mobile and desktop, measured against the real server.
@@ -21,14 +23,14 @@ live-status panel says so; clone it and `npm start` to see the server itself ans
 Serve any folder, with nothing to clone or install:
 
 ```sh
-npx @labs_kai/server dist            # → http://127.0.0.1:2211
+npx @labs_kai/solos dist            # → http://127.0.0.1:2211
 ```
 
 Or clone it to start from the bundled page and PWA:
 
 ```sh
-git clone https://github.com/hertonwork/server.git
-cd server
+git clone https://github.com/hertonwork/solos.git
+cd solos
 npm start            # serves public/
 ```
 
@@ -45,7 +47,7 @@ an environment variable (flags win):
 | | `TLS_KEY`, `TLS_CERT` | `key.pem`, `cert.pem` | When both files exist the server speaks HTTPS |
 
 ```sh
-npx @labs_kai/server dist --port 8080 --host 0.0.0.0
+npx @labs_kai/solos dist --port 8080 --host 0.0.0.0
 PORT=8080 HOST=0.0.0.0 npm start
 npm run dev          # verbose, restarts when a file changes
 npm run cert         # self-signed localhost certificate → the next `npm start` is https
@@ -81,11 +83,11 @@ location / {
 ### Use it as a module
 
 ```sh
-npm i @labs_kai/server
+npm i @labs_kai/solos
 ```
 
 ```js
-import { createServer } from '@labs_kai/server';     // in a clone: './lib/simple-server.js'
+import { createServer } from '@labs_kai/solos';     // in a clone: './lib/solos.js'
 
 createServer({
   publicDir: 'dist',
@@ -100,7 +102,7 @@ createServer({
 
 `createHandler(options)` returns just the `(req, res)` function if you want to mount it on your own server; `mcp: true`
 adds the [MCP](#mcp) endpoint. All options and their defaults are at the top of
-[`lib/simple-server.js`](lib/simple-server.js). The package is 16 KB: the server, the MCP endpoint and the command.
+[`lib/solos.js`](lib/solos.js). The package is 16 KB: the server, the MCP endpoint and the command.
 
 ## The page
 
@@ -144,8 +146,8 @@ The repository is laid out to be worked on by coding agents as much as by people
 
 * [`AGENTS.md`](AGENTS.md) — the layout, the commands, and the rules that keep the project what it is (zero
   dependencies, nothing served outside `public/`, never a crash, the page stays at 100).
-* [`skills/simple-server/`](skills/simple-server/SKILL.md) — a skill that teaches an agent to serve a project with it
-  and to build and verify a page the way the bundled one was built. `npx skills add hertonwork/server`.
+* [`skills/solos/`](skills/solos/SKILL.md) — a skill that teaches an agent to serve a project with it
+  and to build and verify a page the way the bundled one was built. `npx skills add hertonwork/solos`.
 * `npm run check` — tests, build, preflight and Lighthouse in one command, the same thing CI runs.
 * An MCP endpoint, so an agent can ask the running server what it serves and how it answers — below.
 
@@ -154,8 +156,8 @@ The repository is laid out to be worked on by coding agents as much as by people
 Start it with `MCP=1` and coding agents can talk to it at `/mcp`:
 
 ```sh
-npx @labs_kai/server dist --mcp      # in a clone: npm run mcp
-claude mcp add --transport http server http://127.0.0.1:2211/mcp
+npx @labs_kai/solos dist --mcp      # in a clone: npm run mcp
+claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 ```
 
 | Tool | Answers |

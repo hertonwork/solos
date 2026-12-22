@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createServer } from '../lib/simple-server.js';
+import { createServer } from '../lib/solos.js';
 
 let dir, server, base, off, offBase;
 const MODERN = '2026-07-28';
@@ -25,7 +25,7 @@ const modern = (method, params = {}, { headers = {}, version = MODERN } = {}) =>
 const callTool = async (name, args = {}) => (await (await modern('tools/call', { name, arguments: args })).json()).result;
 
 before(async () => {
-  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'simple-server-mcp-'));
+  dir = await fs.mkdtemp(path.join(os.tmpdir(), 'solos-mcp-'));
   const pub = path.join(dir, 'public');
   await fs.mkdir(path.join(pub, 'docs'), { recursive: true });
   await Promise.all([
@@ -61,7 +61,7 @@ test('legacy era: initialize, initialized, tools/list', async () => {
   const { result } = await init.json();
   assert.equal(result.protocolVersion, '2025-06-18', 'echoes a version it supports');
   assert.deepEqual(result.capabilities, { tools: {} });
-  assert.equal(result.serverInfo.name, 'simple-server');
+  assert.equal(result.serverInfo.name, 'solos');
   assert.equal(init.headers.get('mcp-session-id'), null, 'stateless: no session');
 
   const newer = await (await legacy({ jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '2099-01-01' } })).json();
@@ -93,7 +93,7 @@ test('modern era: server/discover, no handshake needed', async () => {
   assert.equal(result.resultType, 'complete');
   assert.ok(result.supportedVersions.includes(MODERN) && result.supportedVersions.includes('2025-11-25'));
   assert.deepEqual(result.capabilities, { tools: {} });
-  assert.equal(result._meta['io.modelcontextprotocol/serverInfo'].name, 'simple-server');
+  assert.equal(result._meta['io.modelcontextprotocol/serverInfo'].name, 'solos');
   assert.match(result.instructions, /read-only/);
 });
 

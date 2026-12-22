@@ -38,7 +38,7 @@ jobs:
           }
       # A static host has no process, so /api/health would be a 404 — a console error, and Lighthouse's Best Practices
       # counts it. In the published copy only (never in public/), a file at that path says what this is; the page reads
-      # it as "static host". On simple-server the route answers first and this file doesn't exist.
+      # it as "static host". On solos the route answers first and this file doesn't exist.
       - name: Static stand-in for /api/health
         run: |
           mkdir -p public/api

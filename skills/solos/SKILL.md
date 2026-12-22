@@ -1,18 +1,18 @@
 ---
-name: simple-server
+name: solos
 description: >-
-  Serve a single-page app or static site with simple-server, a zero-dependency Node static server (safe paths,
+  Serve a single-page app or static site with solos, a zero-dependency Node static server (safe paths,
   brotli/gzip, ETags and typed caching, SPA fallback, Range requests, security headers, JSON routes, optional HTTPS,
   /api/health) and ship it as an installable PWA with a versioned service worker, all scoring 100/100/100/100 on
   Lighthouse. Use this whenever someone needs to serve a built SPA or static folder with Node and nothing to install,
   wants a static server "without express", needs SPA fallback / history-mode routing on a plain server, wants a service
-  worker with precache, offline shell and an update prompt, wants an MCP endpoint so an agent can inspect a running site, or is working inside the hertonwork/server
+  worker with precache, offline shell and an update prompt, wants an MCP endpoint so an agent can inspect a running site, or is working inside the hertonwork/solos
   repository. Pairs with the minim-page and sscss skills for the page itself.
 ---
 
-# simple-server
+# solos
 
-One file serves the app (`lib/simple-server.js`), one file starts it (`server.js`), and `public/` is the app. There is
+One file serves the app (`lib/solos.js`), one file starts it (`server.js`), and `public/` is the app. There is
 nothing to `npm install`: the server, its tests, the page build and the checks are plain Node. The repository ships a
 demo page (sscss + minim, a request inspector, a live `/api/health` panel, a PWA that updates itself) that is also the
 shell a project replaces.
@@ -22,13 +22,13 @@ shell a project replaces.
 Nothing to clone for a built app:
 
 ```sh
-npx @labs_kai/server dist                 # flags: --port --host --mcp --verbose; --help lists them
+npx @labs_kai/solos dist                 # flags: --port --host --mcp --verbose; --help lists them
 ```
 
 To start from the bundled page and PWA instead:
 
 ```sh
-git clone https://github.com/hertonwork/server.git my-app && cd my-app
+git clone https://github.com/hertonwork/solos.git my-app && cd my-app
 rm -rf public/* && cp -r ../dist/* public/      # your build; keep a 404.html if you want a styled not-found page
 npm start                                        # http://127.0.0.1:2211
 ```
@@ -49,7 +49,7 @@ Behind nginx or Caddy leave TLS off: the proxy terminates it and talks HTTP to `
 Or use it as a module, in your own process:
 
 ```js
-import { createServer } from './lib/simple-server.js';
+import { createServer } from './lib/solos.js';
 createServer({
   publicDir: 'dist',
   maxAge: 3600,                                                    // assets that are not fingerprinted
@@ -62,7 +62,7 @@ createServer({
 ```
 
 `createHandler(options)` gives you just the `(req, res)` function. Every option and its default is at the top of
-`lib/simple-server.js`; the behaviour, with the reasons, is in the comment block above it.
+`lib/solos.js`; the behaviour, with the reasons, is in the comment block above it.
 
 ### What you get without asking
 
@@ -78,8 +78,8 @@ createServer({
 ### Let an agent ask the running server (MCP)
 
 ```sh
-npx @labs_kai/server dist --mcp           # in a clone: MCP=1 npm start
-claude mcp add --transport http server http://127.0.0.1:2211/mcp
+npx @labs_kai/solos dist --mcp           # in a clone: MCP=1 npm start
+claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 ```
 
 Four read-only tools: `health`, `list_files`, `read_file`, `inspect` (status, headers and the start of the body for
