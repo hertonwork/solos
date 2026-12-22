@@ -1,18 +1,19 @@
-// Opens the bundled page on this server in headless Chromium and uses it the way a visitor does.   npm run test:browser
-// Needs Playwright with a Chromium on the machine (npx playwright install chromium): a dev-only tool, never installed here.
+// Opens the bundled page on this server in a browser and uses it the way a visitor does.   npm run test:browser
+// Needs Playwright on the machine (npx playwright install chromium): a dev-only tool, never installed here.
+// BROWSER=firefox or BROWSER=webkit, Safari's engine, runs the same checks there.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from '../lib/solos.js';
 import { homes } from '../site/street.mjs';
 
-const { chromium } = await import('playwright');
+const playwright = await import('playwright');
 const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
 const server = createServer({ publicDir }); await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 
 let failed = 0, n = 0;
 const check = (name, ok, extra = '') => { n++; console.log(`${ok ? 'ok' : 'FAIL'} ${n} - ${name}${extra ? ` (${extra})` : ''}`); if (!ok) failed++; };
-const browser = await chromium.launch();
+const browser = await playwright[process.env.BROWSER || 'chromium'].launch();
 const open = async (options) => {
   const context = await browser.newContext(options), page = await context.newPage(), errors = [];
   // the doors that lead nowhere answer 404 on purpose, and the browser logs each one

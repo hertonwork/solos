@@ -85,9 +85,10 @@
     app.kb = kb(wire);
     app.raw = kb(raw);
     app.saved = wire < raw ? `${Math.round((1 - wire / raw) * 100)}%` : 'not a byte';
-    // files the page itself pulled in to render: scripts, stylesheets, fonts. The knocks' own fetch() calls don't count
-    app.assets = String(performance.getEntriesByType('resource')
-      .filter((r) => r.initiatorType !== 'fetch' && r.initiatorType !== 'xmlhttprequest' && /\.(m?js|css|woff2?|ttf|otf)(\?|$)/.test(new URL(r.name).pathname)).length);
+    // files the page itself pulled in to render: scripts, stylesheets, fonts. The knocks' own fetch() calls don't count,
+    // and neither does the service worker, which Safari puts on the same list
+    app.assets = String(performance.getEntriesByType('resource').filter((r) => r.initiatorType !== 'fetch' && r.initiatorType !== 'xmlhttprequest')
+      .map((r) => new URL(r.name).pathname).filter((f) => f !== '/sw.js' && /\.(m?js|css|woff2?|ttf|otf)$/.test(f)).length);
     app.proto = protocols[(nav || e).nextHopProtocol] || (nav || e).nextHopProtocol || '…';
   }
   // first paint can land after `load` on a page this small: observe it (buffered) instead of reading it once

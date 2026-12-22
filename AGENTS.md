@@ -35,7 +35,7 @@ verifies everything.
 npm start               # serve public/ at http://127.0.0.1:2211
 npm run dev             # same, verbose, restarts when a file changes
 npm test                # the server's tests, and the page's (node:test)
-npm run test:browser    # uses the page the way a visitor does (Playwright)
+npm run test:browser    # uses the page the way a visitor does (Playwright); BROWSER=firefox or webkit runs it there
 npm run build           # site/ → public/ (index.html, 404.html, sw.js)
 npm run check           # tests + build + preflight + Lighthouse (if `lighthouse` is on PATH; CHROME_PATH if Chrome isn't found)
 npm run check -- --no-lighthouse
