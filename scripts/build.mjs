@@ -1,60 +1,55 @@
 #!/usr/bin/env node
 // Build the page: site/ → public/.   node scripts/build.mjs
 //
-//   site/index.html, site/404.html   page templates: sscss classes, minim bindings, two slots at the end of the body
-//   site/app.js                      the page's own script → inlined at <script><!--app--></script>
-//   vendor/minim.min.js              minim (inlined at <script><!--minim--></script>)
-//   vendor/sscss.mjs                 generates exactly the CSS each page uses → <style data-sscss> before </head>
+//   site/index.html, site/404.html   page templates: sscss and rotor classes, minim bindings, and {{slots}} this file fills
+//   site/house.mjs                   the rail, the footer, the four drawings and the shared rules: the same file in minim,
+//                                    sscss, rotor and solos
+//   site/street.mjs                  the houses and the sidewalk of the first screen
+//   site/app.js                      the page's own script, inlined at {{app}}
 //   site/sw.js                       service worker template → public/sw.js with VERSION and PRECACHE filled in
-//   vendor/shader-hero/              the hero's animation: the shader-hero harness + the traffic scene, assembled the way
-//                                    the skill's inline.mjs does it → <script><!--shader--></script>
+//   vendor/minim.min.js              minim, inlined at {{minim}}
+//   vendor/sscss.mjs, rotor.mjs      generate exactly the CSS and motion each page uses
 //
-// No dependencies: the two vendored files are the whole toolchain (`npm run vendor` refreshes them from GitHub).
+// No dependencies: the vendored files are the whole toolchain (`npm run vendor` refreshes them from GitHub).
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cssFor, classesIn } from '../vendor/sscss.mjs';
+import { write as rotor } from '../vendor/rotor.mjs';
+import * as house from '../site/house.mjs';
+import { homes, house as drawn, sidewalk } from '../site/street.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...p) => path.join(root, ...p);
 const read = (...p) => readFile(at(...p), 'utf8');
 const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(1)} KB`;
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const minim = (await read('vendor', 'minim.min.js')).trim();
 const app = (await read('site', 'app.js'))
-  .split('\n').filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/^\s+/, '')).join('\n').trim();   // comments and indent off
-const scene = await read('vendor', 'shader-hero', 'traffic.js');
-// the hero's animation: the scene goes into the harness at /*SCENE*/null; full-line comments go, newlines stay (the
-// shader source keeps its own trailing // comments, which need their line ends)
-const bare = (src) => src.split('\n').filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/^\s+/, '')).join('\n').trim();
-const shader = bare(await read('vendor', 'shader-hero', 'hero.js'))
-  .replace('/*SCENE*/null', () => bare(scene).replace(/;?\s*$/, ''));
-for (const [name, js] of [['minim', minim], ['app', app], ['shader', shader]]) if (js.includes('</script')) throw new Error(`${name} contains "</script" and cannot be inlined`);
+  .split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).map((l) => l.replace(/^\s+/, '')).join('\n').trim();   // comments and indent off
+for (const [name, js] of [['minim', minim], ['app', app]]) if (js.includes('</script')) throw new Error(`${name} contains "</script" and cannot be inlined`);
 
-let failed = false;
+// the sun without its hook: here it is up in the sky, and the small ones along the day are copies of it
+const hook = '<circle cx="100" cy="21" r="15" fill="none" stroke="var(--iron)" stroke-width="5"/><path fill="var(--iron)" d="M97 34h6v72h-6z"/>';
+if (!house.art.sun.includes(hook)) throw new Error('the sun was redrawn: its hook is not where it was');
+const sun = house.art.sun.replace(hook, ''), paint = house.palette('solos');
+const slots = {
+  house: house.css('solos'), symbols: house.symbols, wallLight: paint.light.wall, wallDark: paint.dark.wall,
+  rail: house.rail('solos', '<a class="ro-line hd m-ib" href="#does">What it does</a><a class="ro-line" href="https://github.com/hertonwork/solos">GitHub</a><a class="ro-line hd m-ib" href="https://www.npmjs.com/package/@labs_kai/solos">npm</a>'),
+  foot: house.foot('solos', 'Leave the light on.'),
+  install: house.copy('npx @labs_kai/solos dist'),
+  sun: `<g id="sol">${sun}</g>`, sol: '<svg viewBox="0 52 200 200" aria-hidden="true"><use href="#sol"/></svg>',
+  street: homes.map((h) => `<li><button type="button" class="home" data-path="${h.path}" data-says="${esc(h.says)}">${drawn(h)}<b>${h.name}</b><span class="sr">, ${h.path}</span></button></li>`).join('\n'),
+  sidewalk, lines: String((await read('lib', 'solos.js')).trimEnd().split('\n').length),
+  prompt: esc((await read('site', 'prompt.txt')).trim()), minim, app,
+};
 
 async function page(name) {
-  let html = await read('site', name);
-  html = html.replace('<script><!--minim--></script>', () => `<script>${minim}</script>`);
-  html = html.replace('<script><!--app--></script>', () => `<script>${app}</script>`);
-  html = html.replace('<script><!--shader--></script>', () => `<script>${shader}</script>`);
-
-  // the page's own classes (any <style> that isn't ours) are not unknown
-  const own = new Set();
-  for (const s of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<style(?![^>]*data-sscss)[^>]*>([\s\S]*?)<\/style>/g))
-    for (const m of s[1].matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) own.add(m[1]);
-  const { css, unknown } = cssFor([...classesIn(html)]);
-  const stray = unknown.filter((c) => !own.has(c));
-  if (stray.length) { failed = true; console.error(`${name}: classes that are neither sscss nor styled by the page: ${stray.join(' ')}`); }
-
-  const masked = html.replace(/<!--[\s\S]*?-->/g, (c) => ' '.repeat(c.length));
-  const head = masked.search(/<\/head>/i);
-  if (head === -1) throw new Error(`${name}: no </head>`);
-  html = html.slice(0, head) + `  <style data-sscss>${css}</style>\n` + html.slice(head);
-
-  await writeFile(at('public', name), html);
-  console.log(`public/${name}  ${kb(html)}  (sscss ${css.length} B, minim ${html.includes(minim) ? kb(minim) : 'not used'}${html.includes(shader) ? `, hero ${kb(shader)}` : ''})`);
+  const p = house.build(await read('site', name), slots, { cssFor, classesIn, rotor });
+  await writeFile(at('public', name), p.html);
+  console.log(`public/${name}  ${kb(p.html)}  (sscss ${p.used.length} classes, ${p.sheet.length} B; rotor ${p.effects.length} effects, ${p.motion.length} B; minim ${p.html.includes(minim) ? kb(minim) : 'not used'})`);
 }
 
 await page('index.html');
@@ -74,5 +69,3 @@ const sw = (await read('site', 'sw.js'))
   .replace('__PRECACHE__', JSON.stringify(shipped));
 await writeFile(at('public', 'sw.js'), sw);
 console.log(`public/sw.js  ${kb(sw)}  version ${sw.match(/VERSION = '(\w+)'/)[1]}, ${shipped.length} precached`);
-
-if (failed) process.exit(1);

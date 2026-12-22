@@ -14,7 +14,7 @@ description: >-
 
 One file serves the app (`lib/solos.js`), one file starts it (`server.js`), and `public/` is the app. There is
 nothing to `npm install`: the server, its tests, the page build and the checks are plain Node. The repository ships a
-demo page (sscss + minim, a request inspector, a live `/api/health` panel, a PWA that updates itself) that is also the
+demo page (sscss, rotor and minim, a street of requests to try, a live `/api/health` panel, a PWA that updates itself) that is also the
 shell a project replaces.
 
 ## 1. Serve a project
@@ -89,8 +89,8 @@ of an MCP server over Streamable HTTP that speaks both protocol eras; copy it as
 
 ## 2. Build a page for it
 
-The bundled page is the reference. It is built from `site/` by `scripts/build.mjs` with three vendored files in
-`vendor/` — minim, the sscss generator, the minim page preflight — so the build has no dependencies either.
+The bundled page is the reference. It is built from `site/` by `scripts/build.mjs` with the vendored files in
+`vendor/` — minim, the sscss and rotor generators, the minim page preflight — so the build has no dependencies either.
 
 Work in this order:
 
@@ -101,7 +101,7 @@ Work in this order:
    [minim-page](https://github.com/hertonwork/minim/tree/main/skills/minim-page) skill for the attributes and its
    `references/design.md` for the look; the [sscss](https://github.com/hertonwork/sscss/tree/main/skills/sscss) skill
    for the classes (`node vendor/sscss.mjs --list` prints the cheat sheet).
-3. **Page-own CSS** in the plain `<style>` in the head: type ramps, the `.field` section, inputs, token overrides.
+3. **Page-own CSS** in the plain `<style>` in the head: type ramps, drawings, inputs, token overrides.
    Short. Any class you invent there is "the page's own"; any other unknown class fails the build.
 4. **Script** in `site/app.js`: a few dozen lines that fetch and write into `app`; minim renders. Mark requests that
    must bypass the service worker with an `x-probe` header. Start work after `load`, in `requestIdleCallback`.
@@ -111,12 +111,11 @@ Work in this order:
    `lighthouse` globally; set `CHROME_PATH` if Chrome isn't found). Fix every line it prints. Commit `site/` and
    `public/` together.
 
-### The hero
+### The first screen
 
-The animation is minim's **shader-hero** skill with its `traffic` scene, vendored in `vendor/shader-hero/` and
-assembled by the build into `<script><!--shader--></script>`. The canvas sits first in the hero (`rel oh hero`, content
-`rel`), the band's height is the hero's bottom padding plus a little so its horizon lands just below the content, and
-nothing else depends on it: Lighthouse's GPU-less Chrome never runs it. Open the page with `#traffic` to force it on.
+It shows what the project does with the project itself: a street where each house is a request to the server that sent the
+page, and a sun that can set, so people see the service worker answer. Do the same for yours: one real thing to try beats
+a picture of it. For a living background instead, use the **shader-hero** skill from the minim repository.
 
 ### The PWA
 
@@ -164,12 +163,12 @@ the server's, not Pages'). The server itself runs wherever `npm start` runs.
   The page's own style has `[hidden] { display: none !important }`; keep it in any page that combines the two.
 - **A static host answers differently.** On GitHub Pages `/about` is a 404 (no SPA fallback), `/api/health` doesn't
   exist and an encoded slash (`%2f`) is a 400. The page detects it (no `/api/health`) and shows, under each answer,
-  what `npm start` answers (`data-expect` on the options); the field section measures the visitor's own page load,
-  which is true on any host, and shows process stats only when there is a process.
+  what solos answers (`says` in `site/street.mjs`), highlighted when the two differ; the meter measures the visitor's own
+  page load, which is true on any host, and shows process stats only when there is a process.
 - **Notes that appear after load move the page.** On GitHub Pages the static-host note grew the hero card by 40 px and
-  pushed the next section down (CLS 0.024, desktop only — so only the live audit saw it). Both notes now share one
-  grid cell and toggle `visibility`, so the cell is as tall as the longer one at every width; header rows are one line
-  (`text-overflow: ellipsis`, full value in `title`) so a long real ETag can't wrap where the first paint's didn't.
+  pushed the next section down (CLS 0.024, desktop only — so only the live audit saw it). The note's line now has a
+  `min-height` for the longest text at every width; header rows are one line (`text-overflow: ellipsis`) so a long real
+  ETag can't wrap where the first paint's didn't.
   Measure the next section's top before and after load at several widths, in both modes.
 - **A 404 is a console error.** On a static host `/api/health` 404'd and Best Practices dropped to 96. The Pages
   deploy writes a stand-in `api/health` (`{"static": true}`) into the published copy only; the page reads it as

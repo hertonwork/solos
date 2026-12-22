@@ -107,23 +107,31 @@ adds the [MCP](#mcp) endpoint. All options and their defaults are at the top of
 ## The page
 
 `public/index.html` is the server's demo and the shell your app replaces: one HTML file with no request for JS, CSS or
-fonts. It is built from `site/` with [sscss](https://github.com/hertonwork/sscss) (a vocabulary of tiny utility
-classes; the build generates exactly the rules the page uses, 2.5 KB) and [minim](https://github.com/hertonwork/minim)
-(a 2.5 KB reactive library; the state is a JSON tag, the markup binds to it by key). On it:
+fonts. It is built from `site/` with [sscss](https://github.com/hertonwork/sscss) (short utility classes; the build writes
+exactly the rules the page uses), [rotor](https://github.com/hertonwork/rotor) (the same for motion) and
+[minim](https://github.com/hertonwork/minim) (a 2.7 KB reactive library; the state is a JSON tag, the markup binds to it
+by key). On it:
 
-* a **request inspector** — pick a path, the page fetches it from this server and shows the status and the headers
-  that matter (type, caching, encoding, ETag), including what a traversal attempt gets;
-* a **live status panel** — `/api/health` every ten seconds: requests served, uptime, Node version;
-* the **PWA state** — service worker, cache version, network, install and update buttons;
-* a **hero animation** — lanes running to a horizon, requests flowing in and responses coming back, drawn by a
-  fragment shader from minim's [shader-hero](https://github.com/hertonwork/minim/tree/main/skills/shader-hero) skill.
-  It runs only on real GPUs and starts after the page has loaded, so the score doesn't move.
+* a **street** — nine houses, one for each kind of request. Knock on a door and the page asks this server: the window
+  lights up with the status, and a card shows the headers that matter, including what a traversal attempt gets;
+* **night** — put the server to sleep and see which houses still have a light on: the ones the service worker keeps a copy
+  of on the visitor's device;
+* a **request's day** — what the server does, from the knock to the good night;
+* a **meter** — this visit, measured in the visitor's browser, and `/api/health` every ten seconds: requests served,
+  uptime, Node version;
+* the **night shift** — service worker, cache version, network, install and update buttons.
+
+<p align="center">
+<a href="https://solos.herton.work/"><img src="public/preview.jpg" width="800" alt="The first screen: One file keeps the lights on. A smiling sun over a street of colorful houses, and the first window shows 200."></a>
+</p>
 
 ```sh
 npm run build        # site/ → public/index.html, public/404.html, public/sw.js
 npm run check        # + preflight + Lighthouse (npm i -g lighthouse; CHROME_PATH if Chrome isn't found)
-npm run vendor       # refresh vendor/ (minim, the sscss generator, the preflight) from their repositories
+npm run test:browser # uses the page on this server the way a visitor does (Playwright)
+npm run vendor       # refresh vendor/ (minim, the sscss and rotor generators, the preflight) from their repositories
 npm run shots        # manifest screenshots + preview.jpg from the running server (Playwright)
+npm run icons        # the app's icons, drawn from the page's sun (Playwright)
 npm run fireworks    # the Lighthouse report's fireworks as public/lighthouse.gif (Playwright + ImageMagick)
 ```
 
@@ -137,8 +145,8 @@ Every push to `main` publishes `public/` to GitHub Pages (`.github/workflows/pag
   cache and one that changes nothing leaves installed workers alone. The shell, the not-found page, the manifest and
   the icons are precached; a navigation that can't reach the network gets the shell, so the app opens offline; other
   files are served from cache and refreshed in the background.
-* When a new version is installed behind an open page, the page shows **"A new version is ready — Reload"**; one tap
-  activates it. The server sends `sw.js` and the manifest with `no-cache`, so browsers see a deploy at once.
+* When a new version is installed behind an open page, the page says **a new version is at the door**; one tap
+  lets it in. The server sends `sw.js` and the manifest with `no-cache`, so browsers see a deploy at once.
 
 ## For agents
 

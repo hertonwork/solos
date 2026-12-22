@@ -29,8 +29,10 @@
     "test": "node --test test/*.test.mjs",
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs",
+    "test:browser": "node test/browser.mjs",
     "vendor": "node scripts/vendor.mjs",
     "shots": "node scripts/shots.mjs",
+    "icons": "node scripts/icons.mjs",
     "cert": "openssl req -x509 -newkey rsa:2048 -nodes -days 825 -keyout key.pem -out cert.pem -subj /CN=localhost -addext subjectAltName=DNS:localhost,IP:127.0.0.1",
     "fireworks": "node scripts/fireworks.mjs",
     "prepublishOnly": "npm test"

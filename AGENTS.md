@@ -14,13 +14,16 @@ verifies everything.
 | `lib/mcp.js` | the MCP endpoint (`mcp: true` / `MCP=1`): POST /mcp, Streamable HTTP, stateless, both protocol eras (2026-07-28 `server/discover`; 2025-11-25…03-26 `initialize`), four read-only tools that go through the server's own `resolve()` and handler | yes — add a test in the same change |
 | `test/server.test.mjs`, `test/mcp.test.mjs` | `node:test` over a real socket against a temporary `public/`; raw `http` where `fetch()` would hide something (compression, odd URLs); the MCP suite speaks both eras | yes |
 | `public/` | what is served. `index.html`, `404.html` and `sw.js` are **built** from `site/`; everything else (manifest, icons, screenshots, robots) is a plain asset | built files: no — `npm run build`. Assets: yes |
-| `site/index.html`, `site/404.html` | the page templates: sscss classes, minim bindings, the state JSON, two slots at the end of the body (`<!--minim-->`, `<!--app-->`) | yes |
-| `site/app.js` | the page's own script: the request inspector, the `/api/health` poll, the PWA plumbing (install, update prompt, offline) | yes |
+| `test/page.test.mjs`, `test/browser.mjs` | the bundled page: every house is asked for real and must answer what the page says it does; then Playwright knocks on the doors, puts the server to sleep and opens a route with the server gone | yes |
+| `site/index.html`, `site/404.html` | the page templates: sscss and rotor classes, minim bindings, the state JSON, and `{{slots}}` the build fills | yes |
+| `site/street.mjs` | the nine houses (path, name, what solos answers, colors) and the sidewalk | yes, `says` is tested against the server |
+| `site/house.mjs` | the rail, the footer, the four drawings and the colors. The same file in minim, sscss, rotor and solos: change it in one, copy it to the others | yes |
+| `site/app.js` | the page's own script: the street by day and by night, the meter, the `/api/health` poll, the PWA plumbing (install, update prompt, offline) | yes |
 | `site/sw.js` | the service worker template; the build fills `__VERSION__` (a hash of every precached file) and `__PRECACHE__` | yes |
-| `scripts/build.mjs` | `site/` → `public/`: inlines minim and `app.js`, generates the sscss block for each page, versions the service worker | yes |
+| `scripts/build.mjs` | `site/` → `public/`: fills the slots, inlines minim and `app.js`, writes the sscss and rotor rules each page uses, versions the service worker | yes |
 | `scripts/check.mjs` | the whole verification: tests, build (fails in CI when `public/` is stale), preflight, Lighthouse against this server | yes |
-| `scripts/vendor.mjs`, `vendor/` | the vendored tools: `minim.min.js` (minim), `sscss.mjs` (the CSS generator), `preflight.mjs` (the minim page checker), `shader-hero/` (the hero animation: the harness and the `traffic` scene from minim's shader-hero skill). Refresh with `npm run vendor` | vendored files: no, refresh them (a change to the scene goes to the skill in the minim repo first) |
-| `scripts/shots.mjs`, `scripts/fireworks.mjs` | manifest screenshots + `preview.jpg`, and the Lighthouse fireworks GIF, both from this server (need Playwright, the GIF also `lighthouse` and ImageMagick; dev-only) | yes |
+| `scripts/vendor.mjs`, `vendor/` | the vendored tools: `minim.min.js` (minim), `sscss.mjs` and `rotor.mjs` (the CSS and motion generators), `preflight.mjs` (the minim page checker). Refresh with `npm run vendor`, which also brings the newest `site/house.mjs` | vendored files: no, refresh them |
+| `scripts/shots.mjs`, `scripts/icons.mjs`, `scripts/fireworks.mjs` | manifest screenshots + `preview.jpg`, the icons (the page's sun, in the hat of the cowboy that used to be the icon), and the Lighthouse fireworks GIF (need Playwright, the GIF also `lighthouse` and ImageMagick; dev-only) | yes |
 | `package.json` | published as `@labs_kai/solos`: only `lib/`, `server.js`, README and LICENSE ship (16 KB); the `solos` bin is what `npx @labs_kai/solos` runs | yes |
 | `.github/workflows/publish.yml` | a published GitHub release `vX.Y.Z`, or "Run workflow" → tests, tag = package.json version, `npm stage publish --provenance` (secret `NPM_TOKEN`, stage-only is enough) | yes |
 | `.github/workflows/ci.yml`, `pages.yml` | CI runs `npm run check` on every PR; Pages publishes `public/` to solos.herton.work on every push to `main` | yes |
@@ -31,21 +34,23 @@ verifies everything.
 ```sh
 npm start               # serve public/ at http://127.0.0.1:2211
 npm run dev             # same, verbose, restarts when a file changes
-npm test                # the server's tests (node:test)
+npm test                # the server's tests, and the page's (node:test)
+npm run test:browser    # uses the page the way a visitor does (Playwright)
 npm run build           # site/ → public/ (index.html, 404.html, sw.js)
 npm run check           # tests + build + preflight + Lighthouse (if `lighthouse` is on PATH; CHROME_PATH if Chrome isn't found)
 npm run check -- --no-lighthouse
 npm run cert            # self-signed localhost pair → the next `npm start` is https
 npm run mcp             # serve with the MCP endpoint on; then: claude mcp add --transport http solos http://127.0.0.1:2211/mcp
-npm run vendor          # refresh vendor/ from the minim and sscss repositories
+npm run vendor          # refresh vendor/ from the minim, sscss and rotor repositories
 npm run shots           # manifest screenshots + preview.jpg (Playwright)
+npm run icons           # the app's icons (Playwright)
 npm run fireworks       # public/lighthouse.gif (Playwright + lighthouse + ImageMagick)
 ```
 
 ## Rules that keep this project what it is
 
 - **Zero dependencies, everywhere.** `package.json` has no `dependencies` and no `devDependencies`. The build is
-  three vendored files; the tests are `node:test`; Lighthouse and Playwright are optional tools found on the machine,
+  a few vendored files; the tests are `node:test`; Lighthouse and Playwright are optional tools found on the machine,
   never installed by this repository. A change that needs a package needs a different approach.
 - **Nothing outside `public/` is ever served.** Every path goes through `resolve()` in `lib/solos.js`, and the
   traversal test lists the ways people try. A new way of naming a file (a new decoding, a new separator) gets a case
@@ -56,22 +61,18 @@ npm run fireworks       # public/lighthouse.gif (Playwright + lighthouse + Image
   each, and a change to the endpoint is checked with a real client before it ships.
 - **The server never crashes on input.** A malformed URL is a 400, a missing file a 404, an unexpected error a 500 —
   logged when `VERBOSE`, never thrown out of the handler. The vanishing-file test exists for this.
-- **The page is one file, 100/100/100/100, and the build keeps it so.** No external JS, CSS or fonts; initial state
-  pre-rendered in the markup; minim inlined at the end of the body; entrance motion is transform-only. The page's
-  classes are [sscss](https://github.com/hertonwork/sscss) — `scripts/build.mjs` generates exactly the rules used and
-  **fails on a class that is neither sscss nor styled in the page's own `<style>`**. Keep that `<style>` short.
+- **The page is one file, 100 in every Lighthouse category, and the build keeps it so.** No external JS, CSS or fonts;
+  initial state pre-rendered in the markup; minim inlined at the end of the body. The page's classes are
+  [sscss](https://github.com/hertonwork/sscss) and [rotor](https://github.com/hertonwork/rotor): `scripts/build.mjs`
+  writes exactly the rules used and **fails on a class that nothing styles**.
+- **The street tells the truth.** Every answer is a real request, and `says` in `site/street.mjs` is checked against the
+  server. At night the page follows the same rule as `site/sw.js`: if one changes, change `kept()` in `site/app.js` too.
 - **Build before you judge, commit what you built.** Tests and Lighthouse run on `public/`; `npm run check` fails in
   CI when `public/` doesn't match `site/`. Edit `site/`, run `npm run build`, commit both.
 - **Caching is by type, not by file.** HTML, `sw.js` and the manifest are `no-cache` so deploys show up at once;
   fingerprinted assets (`name.3f9c2a1b.ext`) are immutable for a year; everything else a day. Don't add per-file rules.
 - **Lighthouse measures the real server**, not a file: compression, caching headers and the service worker all count.
   Run it with `npm run check`; the mobile and desktop presets must both be 100 in every category.
-- **The hero animation runs on real GPUs only.** The shader-hero harness starts after load, skips software
-  renderers (Lighthouse's own Chrome), pauses off-screen and draws one still frame under reduced motion; the page
-  must be complete without it. To see it in a headless browser, open the page with `#traffic`.
-- **Design as a decision.** Large type in the system font, sections that each have their own composition, surfaces
-  separated by a tone step, no gradients, hairlines or emoji in content, one accent action per screen. The rules are
-  `references/design.md` in the minim page skill; the page follows them.
 - **solos.herton.work is GitHub Pages, not this server.** It serves `public/` statically, so there `/api/health` is a
   404 and the page shows its static-host notes (that is by design — don't "fix" them away). Headers, compression, the
   SPA fallback and the routes are only seen where `npm start` runs; measure those locally with `npm run check`.
