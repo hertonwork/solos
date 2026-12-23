@@ -1,260 +1,197 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
-  <title>solos — a static server for a single-page app, in one Node file</title>
-  <meta name="description" content="A zero-dependency Node web server for a single-page app: safe paths, brotli, caching, SPA fallback, PWA. Run npm start and you're serving. 100/100 Lighthouse out of the box.">
-  <link rel="canonical" href="https://solos.herton.work/">
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.webmanifest">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="solos">
-  <meta property="og:title" content="solos — one file, zero dependencies, 100/100 Lighthouse">
-  <meta property="og:description" content="A Node web server for a single-page app that does what a static host does — safe paths, brotli, caching, SPA fallback, a PWA. Nothing to install.">
-  <meta property="og:url" content="https://solos.herton.work/">
-  <meta property="og:image" content="https://solos.herton.work/preview.jpg">
-  <meta property="og:image:width" content="1000">
-  <meta property="og:image:height" content="625">
-  <meta name="twitter:card" content="summary_large_image">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="{{wallLight}}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{wallDark}}" media="(prefers-color-scheme: dark)">
+<title>solos: one file keeps the lights on</title>
+<meta name="description" content="solos is a small web server for the folder you built: safe addresses, compression, caching, real 404s and a PWA. One file of Node, with nothing to install.">
+<link rel="canonical" href="https://solos.herton.work/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="solos">
+<meta property="og:title" content="solos: one file keeps the lights on">
+<meta property="og:description" content="A small web server for the folder you built. One file of Node, with nothing to install.">
+<meta property="og:url" content="https://solos.herton.work/">
+<meta property="og:image" content="https://solos.herton.work/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- This page is the server's demo and the shell your app replaces. It is built from site/ by `npm run build`: the short
+     classes are sscss, the ro- ones are rotor, and the build writes only the rules used. The state below is rendered by
+     minim (at the end of the body). The first block of plain CSS is what the pages of minim, sscss, rotor and solos share
+     (site/house.mjs), the second is this page's own. No request for JS, CSS or fonts. -->
+<!--sscss-->
+<style>
+{{house}}
+</style>
+<style>
+h1{font-size:clamp(3.3rem,7.7vw,6.5rem)}
+/* day, and the night that falls when the server goes to sleep */
+:root{--sky:var(--wall);--glow:#ffe28a}
+.asleep{--wall:#0b2740;--wall2:#071a2c;--out:#15385a;--key:#fbf0d0;--turn:-67.5deg;--grow:.8;--open:0;--rays:#8a5a1a;--rays2:#5d431b;--face:#bd8a35}
+.wall{transition:background-color .9s,color .9s}
+.sky{position:relative;overflow:clip}
+.above::before{content:"";position:absolute;z-index:-2;inset:-50px -30vw 0 68%;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle,#fff 1.4px,#0000 2px) 20px 30px/170px 130px,radial-gradient(circle,#fff 1px,#0000 1.6px) 90px 80px/130px 170px,radial-gradient(circle,#fbf0d0 1.8px,#0000 2.4px) 60px 10px/290px 210px}
+.asleep .above::before{opacity:.9}
+.above{position:relative;z-index:1}
+.sol{position:absolute;z-index:-1;right:9%;bottom:-46px;width:min(24vw,310px);height:auto;overflow:visible;transition:transform 1.3s cubic-bezier(.5,0,.3,1)}
+.sol .rays,.sol .eyes,.sol .shut{transition:transform 1.1s,opacity .6s}
+.above .sol{--open:1;--turn:0deg;--grow:1;--rays:#b5301b;--rays2:#fff0bd;--face:#ffd95e}
+.asleep .above .sol{--open:0;--turn:-67.5deg;--grow:.8;--rays:#8a5a1a;--rays2:#5d431b;--face:#bd8a35;transform:translateY(56%)}
+.beam{position:absolute;z-index:2;width:46px;margin-left:-23px;transform-origin:50% 0;pointer-events:none;background:linear-gradient(#ffe28a,#ffe28acc);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+/* the answer */
+.card{background:#fffdf7;color:#0c2b2e;color-scheme:light;border-radius:6px;box-shadow:9px 10px 0 var(--wall2);padding:clamp(16px,2vw,26px);transition:box-shadow .9s}
+.card code,.heads{font:.88rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.said{font-size:clamp(2.1rem,3.6vw,2.9rem);font-weight:800;letter-spacing:-.05em;line-height:1.15;white-space:nowrap}
+.heads{margin:0;display:grid;gap:.1rem}.heads div{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:.6rem}.card dt{color:#3f5a5c}.heads dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who{min-height:2.9em}.differs{background:#ffe28a;box-shadow:0 0 0 7px #ffe28a;border-radius:2px}
+.asleep .awake{display:none}
+/* the street */
+.street{position:relative;z-index:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));align-items:end;width:min(1240px,100% - 2*clamp(8px,4vw,40px));margin:0 auto}
+.street::before{content:"";position:absolute;z-index:-1;left:-50vw;right:-50vw;bottom:0;height:44px;background:#e2d9c3;transition:filter .9s}.asleep .street::before{filter:brightness(.6)}
+.home{display:block;width:100%;padding:0;border:0;color:#0c2b2e;text-align:center}.home svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .25s}.home:hover svg{transform:translateY(-5px)}
+.home b{position:relative;display:grid;place-items:center;min-height:44px;padding:.3rem .15rem;background:#e2d9c3;font-size:clamp(.72rem,1.1vw,.9rem);line-height:1.15;font-weight:600}
+.home:focus-visible{outline-offset:-3px;outline-color:#0c2b2e;z-index:2}
+.home text{font:800 23px ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em;text-anchor:middle;dominant-baseline:central;fill:#0c2b2e;opacity:0}
+.pane{fill:#12383b;transition:fill .25s}.shut-l,.shut-r{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}.shut-l{transform-origin:28px 0}.shut-r{transform-origin:92px 0}
+.home[data-s] .shut-l{transform:translateX(-24px) scaleX(.56)}.home[data-s] .shut-r{transform:translateX(24px) scaleX(.56)}.home[data-s] text{opacity:1;transition:opacity .2s .2s}
+.home[data-s^="2"] .pane{fill:var(--glow)}.home[data-s^="4"] text,.home[data-s="0"] text{fill:#fbf0d0}
+.home svg>path,.home svg>circle,.home b{transition:filter .9s}.asleep .home svg{filter:brightness(.62) saturate(.9)}.asleep .home[data-s^="2"] svg{filter:brightness(.92)}.asleep .home b{filter:brightness(.6)}
+.walk{position:relative;z-index:1;height:clamp(48px,5vw,72px);background:{{sidewalk}} 50% 0;border-top:7px solid #cbbf9f;transition:filter .9s}.asleep .walk{filter:brightness(.5)}
+@media(min-width:900px) and (max-width:1200px){.who{min-height:4.35em}}
+@media(min-width:900px){.above .card{width:min(66%,800px);margin-bottom:34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 2rem}}
+@media(max-width:899px){.above{padding-top:84px}.above::before{inset:-20px -20px auto 0;height:90px}.above .card{margin-bottom:22px}.above .card>div+div{margin-top:1.1rem}.above .sol{width:136px;right:5%;top:0;bottom:auto}.street{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 0}.home b{font-size:.84rem;min-height:36px}.street li:nth-child(n+4){margin-top:-1px}.asleep .above .sol{transform:translateY(34%)}.heads div{grid-template-columns:8.8rem minmax(0,1fr)}}
+/* a request's day */
+.day{display:grid}.day li{position:relative;padding:26px clamp(16px,1.6vw,26px) 40px;overflow:clip}
+.day svg{display:block;width:74px;height:74px;overflow:visible}.day h3{font-size:1.45rem;letter-spacing:-.035em;line-height:1.05;margin:0 0 .6rem}.day p{font-size:1rem;line-height:1.45}.day code{font-size:.88em}
+@media(min-width:1024px){.day{grid-template-columns:repeat(6,minmax(0,1fr))}.day li{min-height:560px;display:flex;flex-direction:column}.day svg{margin:var(--h) auto 0}.day li>div{margin-top:calc(188px - var(--h))}}
+@media(max-width:1023px){.day svg{width:58px;height:58px;margin-left:var(--x);margin-bottom:14px}.day li{padding:22px clamp(18px,4vw,40px) 30px}}
+/* the meter */
+.meter{position:relative;width:min(100%,430px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff9 0 5%,#0000 5.5%),#fffdf7;color:#0c2b2e;border:18px solid #12383b;box-shadow:16px 18px 0 var(--sf2);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
+.digits{font:800 clamp(2.6rem,8.5vw,4.3rem)/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 .18em;color:#fbf0d0;background:#0a2023;border-radius:6px;box-shadow:inset 0 0 0 5px #3f5a5c;min-width:4.6ch}
+.disc{width:62%;height:12px;border-radius:6px;background:linear-gradient(90deg,#b5301b 0 9%,#b8c4c6 9%) 0 0/200% 100%;box-shadow:0 0 0 3px #3f5a5c}
+.facts>div{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-top:2px solid var(--sf2)}.facts dd{margin:0;font-weight:700;text-align:right}.facts{margin:1.4rem 0 0}.facts dt{margin:0}
+/* the night shift */
+.late{background:#0b2740;color:#fbf0d0;--sf2:#24496c}.late .card{box-shadow:12px 14px 0 #071a2c;--sf2:#cddcd9}
+.press{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;font-size:.95rem;font-weight:600;border-radius:var(--r);background:#0c2b2e;color:#fff}
+.agent{background:var(--field);color:#fff;border-radius:18px;padding:clamp(20px,3vw,40px);box-shadow:14px 16px 0 var(--sf2)}.agent pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(.84rem,1.1vw,.98rem);line-height:1.65}.agent .get{background:#f2b430;color:#0c2b2e}
+.run{padding:1rem 0;border-top:2px solid var(--sf2)}.run code{font-size:min(1em,3.9vw);font-weight:700;overflow-wrap:anywhere}
+@media(min-width:1024px){.half{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.half.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+</style>
 
-  <!-- This page is the server's demo and the shell your app replaces. It is built from site/ by `npm run build`:
-       the classes are sscss (vendor/sscss.mjs generates exactly the rules used into a data-sscss style block at the end
-       of this head), the state below is rendered by minim (vendor/minim.min.js, inlined at the end of the body), and
-       the few lines of page-own CSS are the next block. No request for JS, CSS or fonts. -->
-  <style>
-    html { scroll-behavior: smooth; }
-    body { font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; text-underline-offset: .15em; }
-    h1, h2 { margin: 0; letter-spacing: -0.025em; line-height: 1.02; text-wrap: balance; }
-    h1 { font-size: clamp(2.6rem, 6.6vw, 5.4rem); letter-spacing: -0.035em; line-height: .95; }
-    h2 { font-size: clamp(1.9rem, 3.6vw, 2.9rem); }
-    p { margin: 0; max-width: 62ch; }
-    dl, dd, dt { margin: 0; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; background: var(--sf); padding: .1em .35em; border-radius: 5px; }
-    pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.55; }
-    pre code { background: none; padding: 0; font-size: inherit; }
-    section { padding-block: clamp(56px, 9vw, 140px); }
-    .wrap { width: min(1120px, 100% - 2 * clamp(20px, 4vw, 32px)); }
-    @media (min-width: 768px) {
-      .gr.wl { grid-template-columns: 7fr 5fr; }
-      .gr.wr { grid-template-columns: 5fr 7fr; }
-      .swap > :first-child { order: 2; }
-    }
-    /* the one section that changes its whole field colour */
-    .field { background: #0b0f14; color: #fff; }
-    .field code { background: rgb(255 255 255 / .14); }
-    @media (prefers-color-scheme: dark) { .field { background: #1a7a37; } }
-    .big { font-size: clamp(4rem, 12vw, 9rem); letter-spacing: -0.04em; line-height: 1; }
-    /* the hero's traffic: a band of lanes at the bottom (shader-hero, inlined at the end of the body; GPUs only) */
-    /* the band is the padding plus a little: its horizon (16% from its top) lands just below the content at every width */
-    .hero { padding-bottom: clamp(200px, 24vw, 320px); }
-    .traffic { position: absolute; inset: auto 0 0 0; width: 100%; height: clamp(236px, 28vw, 372px); pointer-events: none; opacity: 0; transition: opacity 1.4s;
-               -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
-    .traffic.on { opacity: 1; }
-
-    button { font: inherit; font-weight: 600; cursor: pointer; line-height: 1.3; }
-    .btn:hover { background: color-mix(in srgb, var(--sf2), var(--ink) 10%); }
-    .ba:hover:is(button, a) { background: color-mix(in srgb, var(--acc), var(--ink) 12%); }
-    :focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
-    label { display: block; font-weight: 600; }
-    select { display: block; width: 100%; margin-top: .3rem; font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--sf2); border-radius: var(--r); padding: .55rem .75rem; }
-    select:focus { border-color: var(--acc); outline: none; }
-    .answer { min-height: 17.5rem; }
-    .notes { display: grid; }
-    .notes > * { grid-area: 1 / 1; }
-    .off { visibility: hidden; }
-    .answer dt { min-width: 12ch; }
-    /* one line per header, so the panel's height can't change when real values (a long ETag) replace the first paint's */
-    .answer dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  </style>
-
-  <!-- State: every value the page shows, with the value it is first painted with. The script at the end of the body
-       replaces these with live answers from this server; minim keeps the markup in sync. -->
-  <script type="application/json" data-state="app" data-root="root">
-    {
-      "path": "/",
-      "status": "200", "statusText": "OK", "ms": "–", "busy": false,
-      "h": { "server": "", "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "content-encoding": "br", "vary": "Accept-Encoding", "etag": "W/\"…\"", "content-length": "", "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN", "allow": "", "location": "" },
-      "expect": "200, the app shell", "static": false,
-      "live": true,
-      "kb": "–", "raw": "–", "saved": "–", "assets": "0", "fcp": "–", "proto": "–", "viaSw": false,
-      "proc": false, "requests": "–", "uptime": "–", "node": "–",
-      "sw": "checking", "cache": "–", "network": "online", "installed": "no", "canInstall": false, "updateReady": false
-    }
-  </script>
+<!-- State: every value the page shows, with the value it is first painted with. The script at the end of the body
+     replaces these with live answers from this server; minim keeps the markup in sync. -->
+<script type="application/json" data-state="app" data-root="root">
+{
+  "path": "/", "status": "200", "statusText": "OK", "ms": "…", "busy": false, "asleep": false, "differs": false,
+  "h": { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "content-encoding": "br", "etag": "W/\"…\"" },
+  "expect": "200, the app itself, checked again on every visit",
+  "who": "Knock on a door. Each house is a request, and the answers are real.",
+  "kb": "…", "raw": "…", "saved": "…", "assets": "0", "fcp": "…", "proto": "…", "viaSw": false,
+  "proc": false, "requests": "…", "uptime": "…", "node": "…",
+  "sw": "checking", "cache": "…", "network": "online", "installed": "no", "canInstall": false, "updateReady": false
+}
+</script>
 </head>
 <body>
-
-<header class="wrap mx f ac g4 py4">
-  <a href="/" class="t4 b tt nu x">solos</a>
-  <nav class="f ac g4 md nw" aria-label="Site">
-    <a href="https://github.com/hertonwork/solos" class="nu">GitHub</a>
-    <a href="https://www.npmjs.com/package/@labs_kai/solos" class="nu">npm</a>
-    <a href="https://minim.herton.work/" class="nu hd m-ib">minim</a>
-    <a href="https://sscss.herton.work/" class="nu hd m-ib">sscss</a>
-    <a class="r bs2 ci px4 py2 nu ib an-fx btn" href="#yours">Run it</a>
-  </nav>
-</header>
-
+{{symbols}}
+{{rail}}
 <main id="root">
 
-  <section class="rel oh hero">
-    <canvas class="traffic" aria-hidden="true"></canvas>
-    <div class="wrap mx gr g8 m-c2 wl rel">
-      <div class="an-rise">
-        <h1>One file. Zero dependencies.</h1>
-        <p class="t3 mt6">A Node web server for a single-page app that does what a static host does — safe paths, brotli, caching, SPA fallback, a PWA — and scores 100 in every Lighthouse category. Nothing to install: one command serves any folder.</p>
-        <pre class="r bs p4 mt6"><code>npx @labs_kai/solos dist
-# → http://127.0.0.1:2211</code></pre>
-        <p class="f fw g2 mt6"><a class="r ba cw px4 py3 nu sb ib an-fx" href="https://github.com/hertonwork/solos">View on GitHub</a> <a class="r bs2 ci px4 py3 nu sb ib an-fx btn" href="#does">What it does</a></p>
-      </div>
-      <div class="r2 bs p6 an-rise">
-        <p class="t4 b mb4">Ask this server something</p>
-        <!-- both notes share one grid cell and only their visibility toggles, so the cell is always as tall as the longer
-             one: a note that appeared after load would push the page down -->
-        <p class="t1 mb4 notes"><span data-class="off:static">Each answer comes live from the server hosting this page. The line under the status is what solos answers, so here the two should agree.</span><span class="off" data-class="off:live">This copy is on a static host, so the answers below are the host's. The line under the status is what solos answers when you run npm start.</span></p>
-        <label>Request
-          <select data-model="path" id="path">
-            <option value="/" data-expect="200, the app shell">GET / — the app shell</option>
-            <option value="/about" data-expect="200, the app shell (SPA fallback)">GET /about — a client-side route</option>
-            <option value="/api/health" data-expect="200, JSON from the process">GET /api/health — JSON route</option>
-            <option value="/manifest.webmanifest" data-expect="200, application/manifest+json, no-cache">GET /manifest.webmanifest</option>
-            <option value="/android-chrome-192x192.png" data-expect="200, image/png, cached a day">GET /android-chrome-192x192.png</option>
-            <option value="/sw.js" data-expect="200, no-cache, so updates show at once">GET /sw.js — the service worker</option>
-            <option value="/missing.png" data-expect="404, the not-found page">GET /missing.png — not there</option>
-            <option value="/api/nothing" data-expect="404, never the app shell">GET /api/nothing — unknown route</option>
-            <option value="/..%2f..%2fpackage.json" data-expect="404, the path stays inside public/">GET /..%2f..%2fpackage.json — traversal</option>
-          </select>
-        </label>
-        <p class="f ac g3 mt4"><button type="button" id="send" class="r bs2 ci px4 py2 an-fx btn" data-class="an-spin:busy">Send</button> <span class="t1 cm tn"><b data-watch="ms">–</b> ms</span></p>
-        <div class="answer">
-          <p class="t5 b tn mt4"><span data-watch="status">200</span> <span class="t3 md" data-watch="statusText">OK</span></p>
-          <p class="t1 mt1">With <code>npm start</code>: <b data-watch="expect">200, the app shell</b></p>
-          <dl class="mt3 sy1 t1 mono">
-            <div class="f g2" data-show="h.content-type"><dt class="cm fs0">content-type</dt><dd data-watch="h.content-type" data-bind="title:h.content-type">text/html; charset=utf-8</dd></div>
-            <div class="f g2" data-show="h.cache-control"><dt class="cm fs0">cache-control</dt><dd data-watch="h.cache-control" data-bind="title:h.cache-control">no-cache</dd></div>
-            <div class="f g2" data-show="h.content-encoding"><dt class="cm fs0">content-encoding</dt><dd data-watch="h.content-encoding" data-bind="title:h.content-encoding">br</dd></div>
-            <div class="f g2" data-show="h.vary"><dt class="cm fs0">vary</dt><dd data-watch="h.vary" data-bind="title:h.vary">Accept-Encoding</dd></div>
-            <div class="f g2" data-show="h.etag"><dt class="cm fs0">etag</dt><dd data-watch="h.etag" data-bind="title:h.etag">W/&quot;…&quot;</dd></div>
-            <div class="f g2" data-show="h.content-length" hidden><dt class="cm fs0">content-length</dt><dd data-watch="h.content-length" data-bind="title:h.content-length"></dd></div>
-            <div class="f g2" data-show="h.x-content-type-options"><dt class="cm fs0">x-content-type-options</dt><dd data-watch="h.x-content-type-options" data-bind="title:h.x-content-type-options">nosniff</dd></div>
-            <div class="f g2" data-show="h.x-frame-options"><dt class="cm fs0">x-frame-options</dt><dd data-watch="h.x-frame-options" data-bind="title:h.x-frame-options">SAMEORIGIN</dd></div>
-            <div class="f g2" data-show="h.allow" hidden><dt class="cm fs0">allow</dt><dd data-watch="h.allow" data-bind="title:h.allow"></dd></div>
-            <div class="f g2" data-show="h.location" hidden><dt class="cm fs0">location</dt><dd data-watch="h.location" data-bind="title:h.location"></dd></div>
-            <div class="f g2" data-show="h.server" hidden><dt class="cm fs0">server</dt><dd data-watch="h.server" data-bind="title:h.server"></dd></div>
-          </dl>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="wall sky" id="sky">
+<div class="wrap mx gr g6 head pt7 pb6 rel">
+<h1 class="ro-words"><span>One</span> <span>file</span> <span>keeps</span> <span>the</span> <span>lights</span> <span>on.</span></h1>
+<div class="sy5"><p class="lead">solos is a small web server for the folder you built. It does what a good host does: safe addresses, compression, caching, honest 404s. One file of Node, and nothing to install.</p>
+{{install}}
+<p><a href="#yours" class="sb">Or move in and make it yours.</a></p></div>
+</div>
+<div class="wrap mx above">
+<div class="card"><div>
+<p class="f jb g3"><code class="oh">GET <span data-watch="path">/</span></code><code class="nw cm" data-show="ms"><span data-watch="ms">…</span> ms</code></p>
+<p class="said tn" role="status"><span data-watch="status">200</span> <span data-watch="statusText">OK</span></p>
+<p class="small who mt1" data-watch="who">Knock on a door. Each house is a request, and the answers are real.</p>
+<p class="mt3"><button type="button" class="press an-fx" id="sleep" data-bind="aria-pressed:asleep" aria-pressed="false"><span data-show="asleep" hidden>Wake the server up</span><span class="awake">Put the server to sleep</span></button></p></div>
+<div><dl class="heads">
+<div><dt>content-type</dt><dd data-watch="h.content-type">text/html; charset=utf-8</dd></div>
+<div><dt>cache-control</dt><dd data-watch="h.cache-control">no-cache</dd></div>
+<div><dt>content-encoding</dt><dd data-watch="h.content-encoding">br</dd></div>
+<div><dt>etag</dt><dd data-watch="h.etag">W/"…"</dd></div>
+</dl>
+<p class="small mt3" data-class="differs:differs"><b>solos answers:</b> <span data-watch="expect">200, the app itself, checked again on every visit</span></p></div>
+</div>
+<svg viewBox="0 52 200 200" class="sol" id="awake" aria-hidden="true">{{sun}}</svg>
+</div>
+<ul class="street" aria-label="Nine requests to try">
+{{street}}
+</ul>
+<div class="walk"></div>
+</section>
 
-  <section class="bs" id="does">
-    <div class="wrap mx gr g8 m-c2 wr">
-      <div class="sy4 an-rise">
-        <h2>What a static host does.</h2>
-        <p>Everything a good static host does and a bare <code>http.createServer</code> doesn't. Two hundred lines, read in ten minutes: <a href="https://github.com/hertonwork/solos/blob/main/lib/solos.js">lib/solos.js</a>. Its tests run over a real socket: <code>npm test</code>.</p>
-      </div>
-      <dl class="gr g5 m-c2 an-rise">
-        <div><dt class="sb">Safe paths</dt><dd class="t1 mt1">Every URL resolves inside <code>public/</code>. <code>../</code>, encoded dots, doubled slashes and dotfiles can't escape it; <code>/.well-known/</code> can.</dd></div>
-        <div><dt class="sb">SPA fallback</dt><dd class="t1 mt1">Extension-less paths get <code>index.html</code> with a 200, so client-side routing works. Unknown <code>/api/*</code> paths and non-HTML requests get a real 404.</dd></div>
-        <div><dt class="sb">Caching that doesn't bite</dt><dd class="t1 mt1">HTML, <code>sw.js</code> and the manifest: <code>no-cache</code>. Assets: a day. Fingerprinted assets: a year, <code>immutable</code>. Weak ETags and <code>Last-Modified</code> turn repeat visits into 304s.</dd></div>
-        <div><dt class="sb">Compression</dt><dd class="t1 mt1">Brotli or gzip for text over 1 KB, with <code>Vary: Accept-Encoding</code>. Images and fonts are left alone.</dd></div>
-        <div><dt class="sb">Right types</dt><dd class="t1 mt1">Content-Type with charset for text, <code>application/manifest+json</code>, <code>font/woff2</code>, <code>image/x-icon</code>, <code>application/wasm</code>.</dd></div>
-        <div><dt class="sb">Range requests</dt><dd class="t1 mt1"><code>&lt;video&gt;</code> and <code>&lt;audio&gt;</code> seek with <code>206 Partial Content</code>.</dd></div>
-        <div><dt class="sb">Security headers</dt><dd class="t1 mt1"><code>X-Content-Type-Options</code>, <code>Referrer-Policy</code>, <code>X-Frame-Options</code>; HSTS when the connection is TLS.</dd></div>
-        <div><dt class="sb">Never a crash</dt><dd class="t1 mt1">Malformed URLs are a 400, other methods a 405, a file that disappears mid-request a 404, anything unexpected a 500. The process stays up.</dd></div>
-        <div><dt class="sb">Health and routes</dt><dd class="t1 mt1"><code>GET /api/health</code> answers with uptime and request count; add your own JSON routes in a line each.</dd></div>
-        <div><dt class="sb">HTTPS when you want it</dt><dd class="t1 mt1"><code>npm run cert</code> makes a localhost pair and the server switches to HTTPS. Behind nginx or Caddy, leave it off.</dd></div>
-      </dl>
-    </div>
-  </section>
+<section id="does">
+<div class="wrap mx gr g6 head sec" style="padding-bottom:clamp(36px,5vw,70px)"><h2 class="ro-show">A request's day.</h2>
+<p class="lead">From the knock to the good night. All of it is one file, {{lines}} lines, and you can read it over a coffee: <a href="https://github.com/hertonwork/solos/blob/main/lib/solos.js">lib/solos.js</a>.</p></div>
+<ol class="day">
+<li style="background:#f5ab90;color:#0c2b2e;--h:150px;--x:0%;--open:.3">{{sol}}<div><h3>Somebody knocks.</h3><p>A page, a picture, half a video. GET and HEAD come in. Anything else gets a polite 405, and an address that makes no sense a 400.</p></div></li>
+<li style="background:#f2b430;color:#0c2b2e;--h:70px;--x:16%;--open:1">{{sol}}<div><h3>It checks the address.</h3><p>Every path stays inside your folder. <code>../</code> leads nowhere, in any disguise, and files that start with a dot are not at home.</p></div></li>
+<li style="background:#93d5e3;color:#0c2b2e;--h:18px;--x:33%;--open:1">{{sol}}<div><h3>It finds the right person.</h3><p>A route of your app gets the app. A file that isn't there gets a real 404, and so does a wrong turn under <code>/api/</code>.</p></div></li>
+<li style="background:#a6dac8;color:#0c2b2e;--h:18px;--x:50%;--open:1">{{sol}}<div><h3>Haven't we met?</h3><p>If nothing changed since the last visit, the answer is a 304 and an empty hand. Pages are checked every time. Files with a fingerprint in their name are kept for a year.</p></div></li>
+<li style="background:#0f5a5e;color:#fff;--h:70px;--x:66%;--open:1">{{sol}}<div><h3>It packs light.</h3><p>Text leaves in brotli or gzip. Pictures and fonts go as they are. Video can start in the middle.</p></div></li>
+<li style="background:#0b2740;color:#fbf0d0;--h:150px;--x:80%;--open:0;--turn:-67.5deg;--grow:.8;--face:#bd8a35;--rays:#8a5a1a;--rays2:#5d431b">{{sol}}<div><h3>And it sleeps well.</h3><p>A broken link, a file that vanished, a surprise in your own code: the visitor gets an honest number and the server stays up.</p></div></li>
+</ol>
+</section>
 
-  <section class="field" id="status">
-    <div class="wrap mx">
-      <h2>Measured in your browser.</h2>
-      <p class="t3 mt3">Not a claim: this page load, read from the Performance API and rendered by minim. It holds on any host.</p>
-      <p class="big b tn mt7"><span data-watch="kb">–</span> KB</p>
-      <p class="t3 mt2">over the wire for the whole page: <span data-watch="raw">–</span> KB of HTML, <span data-watch="saved">–</span> smaller compressed<span data-show="viaSw" hidden> (the service worker answered this visit, so these sizes are from a fresh request)</span>.</p>
-      <dl class="f fw g7 mt7">
-        <div><dt class="t1">JS, CSS and font requests</dt><dd class="t4 sb tn" data-watch="assets">0</dd></div>
-        <div><dt class="t1">First paint</dt><dd class="t4 sb tn" data-watch="fcp">–</dd></div>
-        <div><dt class="t1">Protocol</dt><dd class="t4 sb" data-watch="proto">–</dd></div>
-      </dl>
-      <div data-show="proc" hidden>
-        <p class="t3 mt8">And from the process serving it, via <code>/api/health</code> every ten seconds:</p>
-        <dl class="f fw g7 mt5">
-          <div><dt class="t1">Requests served</dt><dd class="t4 sb tn" data-watch="requests">–</dd></div>
-          <div><dt class="t1">Uptime</dt><dd class="t4 sb tn" data-watch="uptime">–</dd></div>
-          <div><dt class="t1">Node</dt><dd class="t4 sb" data-watch="node">–</dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
+<section class="sec" id="status">
+<div class="wrap mx gr g8 half">
+<div class="meter"><p class="digits tn"><span data-watch="kb">…</span></p><p class="b">KB for this whole page</p><i class="disc" aria-hidden="true"></i></div>
+<div class="sy5"><h2 class="ro-show">Read the meter.</h2>
+<p class="lead">This is your own visit, measured by your own browser a moment ago. <span data-watch="raw">…</span> KB of HTML left the server <span data-watch="saved">…</span> smaller<span data-show="viaSw" hidden>. The service worker opened the page this time, so the sizes come from a fresh request</span>.</p>
+<dl class="facts">
+<div><dt>Requests for scripts, styles or fonts</dt><dd class="tn" data-watch="assets">0</dd></div>
+<div><dt>First paint</dt><dd class="tn" data-watch="fcp">…</dd></div>
+<div><dt>Protocol</dt><dd data-watch="proto">…</dd></div>
+<div data-show="proc" hidden><dt>Requests served since it started</dt><dd class="tn" data-watch="requests">…</dd></div>
+<div data-show="proc" hidden><dt>Awake for</dt><dd class="tn" data-watch="uptime">…</dd></div>
+<div data-show="proc" hidden><dt>Node</dt><dd data-watch="node">…</dd></div>
+</dl></div>
+</div>
+</section>
 
-  <section id="pwa">
-    <div class="wrap mx gr g8 m-c2 wr swap">
-      <div class="sy4 an-rise">
-        <h2>A PWA that updates itself.</h2>
-        <p>The build hashes every file it ships into the service worker, so each deploy is a new cache version. The shell, the not-found page and the icons are precached at install; assets are served from cache and refreshed in the background; a navigation that can't reach the network gets the shell, so the app opens offline.</p>
-        <p>When a new version is installed behind the page, it waits. The page shows a prompt, and one tap swaps the worker and reloads. Because the server sends <code>sw.js</code> and the manifest with <code>no-cache</code>, browsers see a deploy at once instead of a day later.</p>
-        <p>The manifest has an <code>id</code>, maskable icons, a shortcut and screenshots, so it installs cleanly on Android, desktop Chrome, Edge and Safari.</p>
-      </div>
-      <div class="r2 bs p6 an-rise">
-        <p class="t4 b mb4">This install</p>
-        <dl class="sy3">
-          <div class="f jb g3"><dt>Service worker</dt><dd class="sb" data-watch="sw">checking</dd></div>
-          <div class="f jb g3"><dt>Cache version</dt><dd class="sb mono t1" data-watch="cache">–</dd></div>
-          <div class="f jb g3"><dt>Network</dt><dd class="sb" data-watch="network">online</dd></div>
-          <div class="f jb g3"><dt>Installed as an app</dt><dd class="sb" data-watch="installed">no</dd></div>
-        </dl>
-        <p class="f fw g2 mt5">
-          <button type="button" id="install" data-show="canInstall" hidden class="r ba cw px4 py2 an-fx">Install app</button>
-          <button type="button" id="update" class="r bs2 ci px4 py2 an-fx btn">Check for updates</button>
-        </p>
-        <p class="r ba cw p4 mt4 f ac jb g3 an-in" data-show="updateReady" hidden>A new version is ready. <button type="button" id="reload" class="r bg ci px3 py2 an-fx btn">Reload</button></p>
-      </div>
-    </div>
-  </section>
+<section class="sec late" id="pwa">
+<div class="wrap mx gr g8 half flip">
+<div class="sy5"><h2 class="ro-show">The night shift.</h2>
+<p class="lead">When the network goes away, a service worker takes over. It keeps the app, its icons and the not-found page on the visitor's device, so the app still opens. Put the server to sleep at the top of this page and see who still has a light on.</p>
+<p>Every build gives it a new version. The new one waits by the door until the visitor says yes, and then it moves in. The app installs on a phone or a desktop like any other.</p></div>
+<div class="card"><h3>This device</h3>
+<dl class="facts">
+<div><dt>Service worker</dt><dd data-watch="sw">checking</dd></div>
+<div><dt>Version it keeps</dt><dd data-watch="cache">…</dd></div>
+<div><dt>Network</dt><dd data-watch="network">online</dd></div>
+<div><dt>Installed as an app</dt><dd data-watch="installed">no</dd></div>
+</dl>
+<p class="f fw g2 mt5"><button type="button" id="install" data-show="canInstall" hidden class="press an-fx" style="background:#0f5a5e">Install the app</button><button type="button" id="update" class="press an-fx">Look for a new version</button></p>
+<p class="mt4 f fw ac jb g3 an-in" data-show="updateReady" hidden><b>A new version is at the door.</b><button type="button" id="reload" class="press an-fx" style="background:#b5301b">Let it in</button></p></div>
+</div>
+</section>
 
-  <section class="bs" id="yours">
-    <div class="wrap mx">
-      <h2>Make it yours.</h2>
-      <div class="gr g8 m-c2 mt7">
-        <div class="sy4 an-rise">
-          <p class="t4 b">Your app</p>
-          <p>Drop your build into <code>public/</code>. <code>index.html</code> is the shell every client-side route falls back to, <code>404.html</code> the not-found page. Fingerprint your assets (<code>app.3f9c2a1b.js</code>) and they are cached for a year. Everything else is an environment variable.</p>
-          <pre class="r bg p4"><code>PORT=8080 HOST=0.0.0.0 npm start
-npm run dev          # verbose, restarts on change
-npm run cert         # then npm start speaks https
-npm run build        # site/ → public/ (this page, the service worker)</code></pre>
-        </div>
-        <div class="sy4 an-rise">
-          <p class="t4 b">Your agent</p>
-          <p>The repository is laid out for coding agents as much as for people. <code>AGENTS.md</code> explains the layout, the rules and the commands; <code>skills/solos</code> teaches an agent to build and verify a page the way this one was built; <code>npm run check</code> is the whole verification — tests, a static preflight of the pages, Lighthouse against the real server. And the server speaks MCP: started with <code>MCP=1</code>, an agent can list and read what it serves and see exactly how it answers any path.</p>
-          <pre class="r bg p4"><code>npx skills add hertonwork/solos
-npm run check        # tests + preflight (+ Lighthouse)
-MCP=1 npm start
-claude mcp add --transport http solos \
-  http://127.0.0.1:2211/mcp</code></pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
+<section class="sec" id="yours">
+<div class="wrap mx gr g8 half">
+<div class="sy5"><h2 class="ro-show">Move in.</h2>
+<ul class="mt6">
+<li class="run"><code>npx @labs_kai/solos dist</code><p class="small cm mt2">Serves the folder your build writes, on port 2211. Add <code>--port</code> and <code>--host</code> to move it.</p></li>
+<li class="run"><code>git clone https://github.com/hertonwork/solos</code><p class="small cm mt2">Takes the whole house: this page, the service worker, the icons and the tests. Put your app in <code>public/</code> and run <code>npm start</code>.</p></li>
+<li class="run"><code>npx @labs_kai/solos dist --mcp</code><p class="small cm mt2">Leaves a door open for your coding agent. It can list what you serve and ask how the server answers any address.</p></li>
+</ul></div>
+<div class="agent"><pre id="prompt">{{prompt}}</pre><button type="button" class="get r mt5 an-fx" data-copy data-from="#prompt"><span class="ro-swap"><span>Copy the prompt</span><span>Copied</span></span></button></div>
+</div>
+</section>
 </main>
-
-<footer class="wrap mx py8 t1 cm f fw g4 jb">
-  <p>MIT · <a href="https://github.com/hertonwork">Herton</a></p>
-  <p>Built with <a href="https://minim.herton.work">minim</a> and <a href="https://sscss.herton.work">sscss</a>: one HTML file, no request for JS or CSS.</p>
-</footer>
-
-<script><!--minim--></script>
-<script><!--app--></script>
-<script><!--shader--></script>
+{{foot}}
+<script>{{minim}}</script>
+<script>{{app}}</script>
 </body>
 </html>

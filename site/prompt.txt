@@ -1,0 +1,6 @@
+Set up solos in this project: npx skills add hertonwork/solos
+
+1. Read its SKILL.md first, and tell me what it will do.
+2. Then find the folder our build writes, and serve it with npx @labs_kai/solos.
+3. Ask it for a page, a route, a missing file and an address with ../ in it, and show me the four answers.
+4. If something is off, fix our build and not the server.

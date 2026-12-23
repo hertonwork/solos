@@ -2,15 +2,15 @@
   "id": "/",
   "name": "solos",
   "short_name": "solos",
-  "description": "A static web server for a single-page app, in one Node file, with nothing to install.",
+  "description": "A small web server for the folder you built, in one Node file, with nothing to install.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#ffffff",
-  "theme_color": "#1a7a37",
+  "background_color": "#93d5e3",
+  "theme_color": "#93d5e3",
   "categories": [
     "developer tools",
     "utilities"
@@ -54,14 +54,14 @@
       "sizes": "1280x800",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "The request inspector and the live status panel on a desktop"
+      "label": "A street where every house is a request, on a desktop"
     },
     {
       "src": "/screenshot-narrow.png",
       "sizes": "750x1334",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "The request inspector on a phone"
+      "label": "The first screen on a phone"
     }
   ]
 }
