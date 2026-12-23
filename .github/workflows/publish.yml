@@ -1,8 +1,9 @@
 name: Publish to npm
 
 # Sends @labs_kai/solos to npm's staging area when a GitHub release is published, or when someone presses "Run workflow".
-# It goes live once a maintainer approves it on npmjs.com (Staged Packages, with 2FA). So the NPM_TOKEN secret only needs
-# "Read and write (stage only)" for the @labs_kai packages.
+# It goes live once a maintainer approves it on npmjs.com (Staged Packages, with 2FA).
+# There is no npm token: npm trusts this repository and this file by name (trusted publishing, docs.npmjs.com/trusted-publishers),
+# and id-token: write lets the job prove who it is. Renaming this file breaks that link until it is made again on npm.
 on:
   release:
     types: [published]
@@ -13,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write
+      id-token: write   # trusted publishing and provenance
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
@@ -25,7 +26,5 @@ jobs:
       - name: The release tag matches package.json
         if: github.event_name == 'release'
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm install -g npm@11   # staging needs npm 11.15 or newer, and Node 22 comes with 10
+      - run: npm install -g npm@11   # trusted publishing and staging need npm 11.15 or newer, and Node 22 comes with 10
       - run: npm stage publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
