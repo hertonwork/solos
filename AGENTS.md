@@ -25,7 +25,7 @@ verifies everything.
 | `scripts/vendor.mjs`, `vendor/` | the vendored tools: `minim.min.js` (minim), `sscss.mjs` and `rotor.mjs` (the CSS and motion generators), `preflight.mjs` (the minim page checker). Refresh with `npm run vendor`, which also brings the newest `site/house.mjs` | vendored files: no, refresh them |
 | `scripts/shots.mjs`, `scripts/icons.mjs`, `scripts/fireworks.mjs` | manifest screenshots + `preview.jpg`, the icons (the page's sun, in the hat of the cowboy that used to be the icon), and the Lighthouse fireworks GIF (need Playwright, the GIF also `lighthouse` and ImageMagick; dev-only) | yes |
 | `package.json` | published as `@labs_kai/solos`: only `lib/`, `server.js`, README and LICENSE ship (16 KB); the `solos` bin is what `npx @labs_kai/solos` runs | yes |
-| `.github/workflows/publish.yml` | a published GitHub release `vX.Y.Z`, or "Run workflow" → tests, tag = package.json version, `npm stage publish --provenance` (secret `NPM_TOKEN`, stage-only is enough) | yes |
+| `.github/workflows/publish.yml` | a published GitHub release `vX.Y.Z`, or "Run workflow" → tests, tag = package.json version, `npm stage publish --provenance` (no token: npm trusts this repository and this file name) | yes |
 | `.github/workflows/ci.yml`, `pages.yml` | CI runs `npm run check` on every PR; Pages publishes `public/` to solos.herton.work on every push to `main` | yes |
 | `skills/solos/` | the agent skill: how to use this server for a project and how to build and verify a page the way this one was | yes |
 
@@ -78,7 +78,8 @@ npm run fireworks       # public/lighthouse.gif (Playwright + lighthouse + Image
   SPA fallback and the routes are only seen where `npm start` runs; measure those locally with `npm run check`.
 - **Releasing.** Bump `version` in `package.json` in a PR; after it merges, publish a GitHub release tagged `v<version>`.
   The publish workflow refuses a tag that doesn't match. `npm pack --dry-run` shows what ships. The version then waits in
-  npm's staging area: a maintainer approves it on npmjs.com, under Staged Packages, with 2FA.
+  npm's staging area: a maintainer approves it on npmjs.com, under Staged Packages, with 2FA. If npm answers "not found"
+  or asks for a login, the package's trusted publisher on npmjs.com is missing or expired: link it again.
 - Commits are plain; PRs explain what changed and why in the body.
 
 ## Using this server for your own app
