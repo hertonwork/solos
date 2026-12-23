@@ -1,30 +1,77 @@
 name: Publish to npm
 
-# Sends @labs_kai/solos to npm's staging area when a GitHub release is published, or when someone presses "Run workflow".
-# It goes live once a maintainer approves it on npmjs.com (Staged Packages, with 2FA).
-# There is no npm token: npm trusts this repository and this file by name (trusted publishing, docs.npmjs.com/trusted-publishers),
-# and id-token: write lets the job prove who it is. Renaming this file breaks that link until it is made again on npm.
+# Merging a raised version in package.json releases it: checks, npm, then the git tag and the GitHub release.
+# A merge that leaves the version alone does nothing. Every run asks npm and GitHub what is already there, so running
+# it again after a failure picks up where it stopped ("Run workflow" on main does the same).
+#
+# There is no npm token: npm trusts this repository and this file by name (trusted publishing,
+# docs.npmjs.com/trusted-publishers). Renaming the file breaks that link until it is made again on npm.
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
   workflow_dispatch:
 
+permissions: {}
+
+# one at a time, and never stopped halfway
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  plan:
+    if: github.repository == 'hertonwork/solos' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write   # trusted publishing and provenance
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      publish: ${{ steps.plan.outputs.publish }}
+      release: ${{ steps.plan.outputs.release }}
+      commit: ${{ steps.plan.outputs.commit }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-      # nothing to install: the tests run on Node alone
-      - run: npm test
-      - name: The release tag matches package.json
-        if: github.event_name == 'release'
-        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm install -g npm@11   # trusted publishing and staging need npm 11.15 or newer, and Node 22 comes with 10
-      - run: npm stage publish --access public --provenance
+          node-version: 24
+      - id: plan
+        run: node scripts/release.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # tests, public/ matches site/, preflight. Lighthouse has run on the pull request.
+      - if: steps.plan.outputs.publish == 'true'
+        run: npm run check -- --no-lighthouse
+        env:
+          CI: 1
+
+  publish:
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # proves to npm which repository and workflow this is, and signs the provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24   # its npm is new enough for trusted publishing (11.5.1)
+      # verbose, because npm says why it refused a trusted publisher only there
+      - run: node scripts/release.mjs live || npm publish --access public --provenance --ignore-scripts --loglevel verbose
+
+  # Last, so a tag always means the version is on npm. What GITHUB_TOKEN creates starts no other workflow.
+  release:
+    needs: [plan, publish]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.release == 'true' &&
+      (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release view "$TAG" || gh release create "$TAG" --target "$COMMIT" --title "$TAG" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.plan.outputs.version }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
