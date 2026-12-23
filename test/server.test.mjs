@@ -101,9 +101,11 @@ test('MIME types carry a charset for text, not for binaries', async () => {
   assert.equal((await get('/favicon.ico')).headers.get('content-type'), 'image/x-icon');
 });
 
-test('file names are case-sensitive, query strings are ignored', async () => {
+test('file names are as case-sensitive as the disk, query strings are ignored', async () => {
   assert.equal((await get('/Upper.TXT?v=2&x=1')).status, 200);
-  assert.equal((await get('/upper.txt')).status, 404);
+  // the disk decides: a Mac usually takes upper.txt for Upper.TXT, and the server serves what the disk finds
+  const sameFile = await fs.access(path.join(dir, 'public', 'upper.txt')).then(() => true, () => false);
+  assert.equal((await get('/upper.txt')).status, sameFile ? 200 : 404);
 });
 
 test('cache policy by type', async () => {
