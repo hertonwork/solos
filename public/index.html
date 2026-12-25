@@ -81,7 +81,7 @@ h1{font-size:clamp(3.3rem,7.7vw,6.5rem)}
 .asleep{--wall:#0b2740;--wall2:#071a2c;--out:#15385a;--key:#fbf0d0;--turn:-67.5deg;--grow:.8;--open:0;--rays:#8a5a1a;--rays2:#5d431b;--face:#bd8a35}
 .wall{transition:background-color .9s,color .9s}
 .sky{position:relative;overflow:clip}
-.above::before{content:"";position:absolute;z-index:-2;inset:-50px -30vw 0 68%;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle,#fff 1.4px,#0000 2px) 20px 30px/170px 130px,radial-gradient(circle,#fff 1px,#0000 1.6px) 90px 80px/130px 170px,radial-gradient(circle,#fbf0d0 1.8px,#0000 2.4px) 60px 10px/290px 210px}
+.above::before{content:"";position:absolute;z-index:-2;pointer-events:none;inset:-50px -30vw 0 68%;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle,#fff 1.4px,#0000 2px) 20px 30px/170px 130px,radial-gradient(circle,#fff 1px,#0000 1.6px) 90px 80px/130px 170px,radial-gradient(circle,#fbf0d0 1.8px,#0000 2.4px) 60px 10px/290px 210px}
 .asleep .above::before{opacity:.9}
 .above{position:relative;z-index:1}
 .sol{position:absolute;z-index:-1;right:9%;bottom:-46px;width:min(24vw,310px);height:auto;overflow:visible;transition:transform 1.3s cubic-bezier(.5,0,.3,1)}
