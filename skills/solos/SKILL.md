@@ -6,8 +6,8 @@ description: >-
   /api/health) and ship it as an installable PWA with a versioned service worker, all scoring 100/100/100/100 on
   Lighthouse. Use this whenever someone needs to serve a built SPA or static folder with Node and nothing to install,
   wants a static server "without express", needs SPA fallback / history-mode routing on a plain server, wants a service
-  worker with precache, offline shell and an update prompt, wants an MCP endpoint so an agent can inspect a running site, or is working inside the hertonwork/solos
-  repository. Pairs with the minim-page and sscss skills for the page itself.
+  worker with precache, offline shell and an update prompt, wants an MCP server without an SDK, wants to turn a function or a web API into a tool an agent can use, wants an
+  agent to inspect a running site, or is working inside the hertonwork/solos repository. Pairs with the minim-page and sscss skills for the page itself.
 ---
 
 # solos
@@ -22,7 +22,7 @@ shell a project replaces.
 Nothing to clone for a built app:
 
 ```sh
-npx @labs_kai/solos dist                 # flags: --port --host --mcp --verbose; --help lists them
+npx @labs_kai/solos dist                 # flags: --port --host --mcp --tools --verbose; --help lists them
 ```
 
 To start from the bundled page and PWA instead:
@@ -75,6 +75,33 @@ createServer({
   `HEAD`; `405` for other methods; `301` for a directory without a trailing slash; `400` for malformed URLs.
 - `GET /api/health` → `{ ok, started, uptime, requests, node }` for a load balancer or a status panel.
 
+### Give an agent a tool (MCP)
+
+Export a function with a sentence that says what it answers:
+
+```js
+// tools.mjs
+export const sunset = {
+  description: 'What time the sun sets today in a city.',      // how the agent knows when to use it
+  input: { city: 'A city, like Rio de Janeiro' },              // a sentence: a required string
+  run: async ({ city }) => (await fetch(`https://wttr.in/${city}?format=%s`)).text(),
+};
+```
+
+```sh
+npx @labs_kai/solos --tools tools.mjs
+claude mcp add --transport http solos http://127.0.0.1:2211/mcp
+```
+
+- The tool's name is the export's name. `input` also takes JSON Schema properties, with `optional: true` for the ones
+  that can be left out. `run` returns text or JSON; what it throws reaches the agent as text, so throw a sentence that
+  says what to do.
+- One tool for one question, and only the ones the job needs. The file is read when the server starts: restart after a
+  change.
+- To check it, list and call it with a client before you say it works: `npx @modelcontextprotocol/inspector --cli
+  http://127.0.0.1:2211/mcp --transport http --method tools/list`.
+- `examples/tools.mjs` in the repository has a DNS check, a whois that finds the email address to write to, and this one.
+
 ### Let an agent ask the running server (MCP)
 
 ```sh
@@ -84,8 +111,8 @@ claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 
 Four read-only tools: `health`, `list_files`, `read_file`, `inspect` (status, headers and the start of the body for
 any path, run through the server's own handler). Use `inspect` instead of guessing how a path is answered: the SPA
-fallback, cache headers, compression and 404s are all visible in one call. `lib/mcp.js` is a dependency-free example
-of an MCP server over Streamable HTTP that speaks both protocol eras; copy it as a starting point for tools of your own.
+fallback, cache headers, compression and 404s are all visible in one call. These four are also there when
+you add tools of your own.
 
 ## 2. Build a page for it
 

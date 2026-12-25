@@ -15,7 +15,7 @@ const children = [];
 
 // start the CLI, wait for its first line, return the URL it printed
 const start = (args, { cwd = dir, env = {} } = {}) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, [bin, ...args], { cwd, env: { ...process.env, PORT: '', HOST: '', PUBLIC_DIR: '', MCP: '', VERBOSE: '', ...env } });
+  const child = spawn(process.execPath, [bin, ...args], { cwd, env: { ...process.env, PORT: '', HOST: '', PUBLIC_DIR: '', MCP: '', TOOLS: '', VERBOSE: '', ...env } });
   children.push(child);
   let out = '';
   child.stdout.on('data', (d) => {
@@ -65,6 +65,20 @@ test('--mcp turns the endpoint on and prints how to add it', async () => {
   assert.match(s.out(), /claude mcp add --transport http solos http:\/\/127\.0\.0\.1:\d+\/mcp/);
   const r = await fetch(s.url + '/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }) });
   assert.equal(r.status, 200);
+});
+
+test('--tools serves the functions a file exports, and says what is wrong with one that has none', async () => {
+  await fs.writeFile(path.join(dir, 'tools.mjs'), "export const greet = { description: 'Says hello.', input: { name: 'Who to greet' }, run: ({ name }) => `hello ${name}` };\nexport const helper = () => 1;\n");
+  await fs.writeFile(path.join(dir, 'none.mjs'), 'export const helper = () => 1;\n');
+  await fs.writeFile(path.join(dir, 'quiet.mjs'), 'export const quiet = { run() {} };\n');
+  const s = await start(['dist', '--port', '0', '--tools', 'tools.mjs']);
+  await new Promise((r) => setTimeout(r, 100));
+  assert.match(s.out(), /^tools {2}greet$/m);
+  const r = await fetch(s.url + '/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'greet', arguments: { name: 'Ana' } } }) });
+  assert.equal((await r.json()).result.content[0].text, 'hello Ana');
+  for (const [file, message] of [['nope.mjs', /no tools file at "nope.mjs"/], ['none.mjs', /none.mjs exports no tools/], ['quiet.mjs', /"quiet" needs a description/]]) {
+    await assert.rejects(run(process.execPath, [bin, 'dist', '--tools', file], { cwd: dir, env: { ...process.env, TOOLS: '' } }), (e) => e.code === 1 && message.test(e.stderr), file);
+  }
 });
 
 test('--help, --version, and clear errors', async () => {

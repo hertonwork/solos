@@ -1,6 +1,6 @@
 {
   "name": "@labs_kai/solos",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Zero-dependency Node static server for a single-page app: safe paths, brotli, caching, SPA fallback, PWA. 100/100 Lighthouse out of the box, agent-friendly, with an optional MCP endpoint.",
   "type": "module",
   "main": "lib/solos.js",
