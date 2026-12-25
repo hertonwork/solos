@@ -115,9 +115,76 @@ test('modern era: version and header rules', async () => {
   const b64 = await modern('tools/call', { name: 'health', arguments: {} }, { headers: { 'Mcp-Name': `=?base64?${Buffer.from('health').toString('base64')}?=` } });
   assert.equal((await b64.json()).result.structuredContent.ok, true, 'a Base64-encoded Mcp-Name is decoded before comparing');
 
-  const unknown = await modern('resources/list');
-  assert.equal(unknown.status, 404);
-  assert.equal((await unknown.json()).error.code, -32601);
+  for (const gone of ['resources/list', 'initialize', 'ping']) {
+    const unknown = await modern(gone);
+    assert.equal(unknown.status, 404, gone);
+    assert.equal((await unknown.json()).error.code, -32601, gone);
+  }
+
+  const twoVersions = await modern('tools/list', {}, { headers: { 'MCP-Protocol-Version': '1900-01-01' } });
+  assert.equal((await twoVersions.json()).error.code, -32020, 'the header disagrees with the body, whatever either says');
+});
+
+test('modern era: a request without its _meta is refused, a list says how long it may be kept', async () => {
+  const headers = { 'MCP-Protocol-Version': MODERN, 'Mcp-Method': 'tools/list' };
+  const version = { 'io.modelcontextprotocol/protocolVersion': MODERN };
+  for (const params of [undefined, {}, { _meta: {} }, { _meta: { 'io.modelcontextprotocol/clientCapabilities': {} } }, { _meta: version }]) {
+    const r = await legacy({ jsonrpc: '2.0', id: 1, method: 'tools/list', ...(params ? { params } : {}) }, headers);
+    assert.equal(r.status, 400, JSON.stringify(params));
+    assert.equal((await r.json()).error.code, -32602, JSON.stringify(params));
+  }
+  // the official client refuses a list or a discover answer without these two
+  for (const method of ['tools/list', 'server/discover']) {
+    const { result } = await (await modern(method)).json();
+    assert.ok(Number.isInteger(result.ttlMs) && result.ttlMs >= 0, method);
+    assert.ok(['public', 'private'].includes(result.cacheScope), method);
+    assert.equal(result._meta['io.modelcontextprotocol/serverInfo'].name, 'solos', method);
+  }
+});
+
+test('tools of your own: nothing else is there, called by name, and an error is a sentence', async () => {
+  const mine = createServer({ publicDir: path.join(dir, 'public'), mcp: { tools: {
+    add: { description: 'Adds two numbers.', input: { a: { type: 'number', description: 'the first' }, b: { type: 'number', default: 1 }, note: { type: 'string', optional: true } }, run: ({ a, b = 1 }) => ({ sum: a + b }) },
+    greet: { title: 'Say hello', description: 'Says hello.', input: { name: 'Who to greet' }, annotations: { readOnlyHint: true }, run: async ({ name }) => `hello ${name}` },
+    list: { description: 'Three numbers.', run: () => [1, 2, 3] },
+    broken: { description: 'Always fails.', run: () => { throw new Error('the registry is closed'); } },
+    helper: () => 'a plain function is not a tool',
+  } } });
+  await new Promise((r) => mine.listen(0, '127.0.0.1', r));
+  const post = async (server, method, params) => (await fetch(`http://127.0.0.1:${server.address().port}/mcp`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) })).json();
+  const ask = async (method, params) => (await post(mine, method, params)).result;
+  const call = (name, args) => ask('tools/call', { name, arguments: args });
+  try {
+    const { tools } = await ask('tools/list');
+    assert.deepEqual(tools.map((t) => t.name), ['add', 'greet', 'list', 'broken']);
+    for (const name of ['health', 'list_files', 'read_file', 'inspect']) assert.equal((await post(mine, 'tools/call', { name, arguments: { path: '/' } })).error.code, -32602, `${name}: not asked for, not there`);
+    assert.deepEqual(tools[0].inputSchema, { type: 'object', properties: { a: { type: 'number', description: 'the first' }, b: { type: 'number', default: 1 }, note: { type: 'string' } }, required: ['a'] });
+    assert.deepEqual(tools[1].inputSchema, { type: 'object', properties: { name: { type: 'string', description: 'Who to greet' } }, required: ['name'] });
+    assert.deepEqual([tools[1].title, tools[1].annotations, tools[0].annotations], ['Say hello', { readOnlyHint: true }, { openWorldHint: true }]);
+    assert.equal((await ask('initialize', { protocolVersion: '2025-11-25' })).instructions, 'Tools from the owner of this server: add, greet, list, broken.');
+
+    assert.deepEqual((await call('add', { a: 2, b: 3 })).structuredContent, { sum: 5 });
+    const hello = await call('greet', { name: 'Ana' });
+    assert.deepEqual([hello.content[0].text, hello.structuredContent], ['hello Ana', undefined], 'text stays text');
+    assert.deepEqual(JSON.parse((await call('list')).content[0].text), [1, 2, 3]);
+
+    const missing = await call('greet', {});
+    assert.deepEqual([missing.isError, missing.content[0].text], [true, 'name is required: Who to greet']);
+    const thrown = await call('broken');
+    assert.deepEqual([thrown.isError, thrown.content[0].text], [true, 'broken failed: the registry is closed']);
+  } finally { mine.closeAllConnections?.(); await new Promise((r) => mine.close(r)); }
+
+  const both = createServer({ publicDir: path.join(dir, 'public'), mcp: { tools: { now: { description: 'The time.', run: () => 'noon' } }, server: true } });
+  await new Promise((r) => both.listen(0, '127.0.0.1', r));
+  try {
+    assert.deepEqual((await post(both, 'tools/list')).result.tools.map((t) => t.name), ['now', 'health', 'list_files', 'read_file', 'inspect'], 'your own first');
+    assert.equal((await post(both, 'tools/call', { name: 'health', arguments: {} })).result.structuredContent.ok, true);
+  } finally { both.closeAllConnections?.(); await new Promise((r) => both.close(r)); }
+
+  const start = (tools) => () => createServer({ publicDir: dir, mcp: { tools } });
+  assert.throws(start({ health: { description: 'Mine.', run() {} } }), /already has/);
+  assert.throws(start({ quiet: { run() {} } }), /needs a description/);
+  assert.throws(start({ 'two words': { description: 'No.', run() {} } }), /can't be a tool name/);
 });
 
 test('list_files: what is served, never hidden or outside files', async () => {

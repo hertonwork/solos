@@ -9,7 +9,8 @@ It used to be called *server*. The old package, `@labs_kai/server`, stays on npm
 * **100/100 Lighthouse out of the box** — every category, mobile and desktop, measured against the real server.
 * **A PWA that updates itself** — versioned precache, offline shell, update prompt, installable.
 * **Does what a static host does** — safe paths, brotli, typed caching, ETags, SPA fallback, security headers.
-* **Agent friendly** — `AGENTS.md`, a skill, an MCP endpoint, one command that verifies everything.
+* **Agent friendly** — `AGENTS.md`, a skill, one command that verifies everything, and MCP: export a function, and an
+  agent can use it.
 
 <p align="center">
 <img src="public/lighthouse.gif" alt="Lighthouse: 100 Performance, 100 Accessibility, 100 Best Practices, 100 SEO — with fireworks" width="800">
@@ -43,7 +44,8 @@ an environment variable (flags win):
 | `-p, --port` | `PORT` | `2211` | Port to listen on (`0` picks a free one) |
 | `--host` | `HOST` | `127.0.0.1` | Bind address. `0.0.0.0` in a container or to reach it from another machine |
 | `-v, --verbose` | `VERBOSE` | off | One log line per request |
-| `--mcp` | `MCP` | off | Answer MCP clients (coding agents) at `/mcp` — see [MCP](#mcp) |
+| `--mcp` | `MCP` | off | Answer MCP clients (agents) at `/mcp`, about this server — see [MCP](#mcp) |
+| `--tools <file>` | `TOOLS` | | Answer them with your own tools: a module that exports them. Add `--mcp` for both |
 | | `TLS_KEY`, `TLS_CERT` | `key.pem`, `cert.pem` | When both files exist the server speaks HTTPS |
 
 ```sh
@@ -102,7 +104,7 @@ createServer({
 
 `createHandler(options)` returns just the `(req, res)` function if you want to mount it on your own server; `mcp: true`
 adds the [MCP](#mcp) endpoint. All options and their defaults are at the top of
-[`lib/solos.js`](lib/solos.js). The package is 16 KB: the server, the MCP endpoint and the command.
+[`lib/solos.js`](lib/solos.js). The package is 18 KB: the server, the MCP endpoint and the command.
 
 ## The page
 
@@ -157,16 +159,49 @@ The repository is laid out to be worked on by coding agents as much as by people
 * [`skills/solos/`](skills/solos/SKILL.md) — a skill that teaches an agent to serve a project with it
   and to build and verify a page the way the bundled one was built. `npx skills add hertonwork/solos`.
 * `npm run check` — tests, build, preflight and Lighthouse in one command, the same thing CI runs.
-* An MCP endpoint, so an agent can ask the running server what it serves and how it answers — below.
+* An MCP endpoint for tools of your own, and for asking the running server what it serves and how it answers — below.
 
 ## MCP
 
-Start it with `MCP=1` and coding agents can talk to it at `/mcp`:
+MCP, the [Model Context Protocol](https://modelcontextprotocol.io), is how an agent uses a tool. Write a function, say in
+one sentence what it answers, and export it:
+
+```js
+// tools.mjs
+import { resolve4 } from 'node:dns/promises';
+
+export const dns_check = {
+  description: 'Where a domain points.',
+  input: { domain: 'like example.com' },
+  run: ({ domain }) => resolve4(domain),
+};
+
+// a web address that has never heard of MCP
+export const sunset = {
+  description: 'When the sun sets in a city.',
+  input: { city: 'like Rio de Janeiro' },
+  run: async ({ city }) => (await fetch(`https://wttr.in/${city}?format=%s`)).text(),
+};
+```
+
+One command opens the door, and one tells your agent where it is:
 
 ```sh
-npx @labs_kai/solos dist --mcp      # in a clone: npm run mcp
+npx @labs_kai/solos --tools tools.mjs
 claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 ```
+
+Now ask it: *when does the sun set in Rio?* [`examples/tools.mjs`](examples/tools.mjs) has these two and a `whois` that
+finds the email to write to about a domain.
+
+* The tool's name is the name of the export. The **description** is what the agent reads to decide when to use it.
+* `input` takes a sentence for a required string, or a JSON Schema property for anything else:
+  `{ type: 'number', description: '…', optional: true }`.
+* Whatever `run` returns is the answer. Whatever it throws, the agent reads, so throw a sentence it can act on.
+* An agent can call what you export, and nothing else. Give it one key, not the whole ring.
+
+`--mcp` gives an agent four read-only tools that look at the server itself (in a clone: `npm run mcp`). With `--tools` as
+well, it gets both:
 
 | Tool | Answers |
 | --- | --- |
@@ -175,12 +210,13 @@ claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 | `read_file` | a text file's contents (for other files: size and type) |
 | `inspect` | how the server answers a path: status, headers (cache, compression, ETag), size, the start of the body |
 
-Everything is read-only and goes through the server's own path rules and handler, so a tool never sees more than a
-browser could. It is one file, [`lib/mcp.js`](lib/mcp.js), with no SDK: Streamable HTTP, one JSON answer per request,
-no sessions. It speaks both eras of the protocol: **2026-07-28** (`server/discover`, the version on every request, as
-Claude Code sends it) and **2025-11-25 back to 2025-03-26** (`initialize` first, as the official TypeScript SDK 1.x
-does). A browser may only call it from a page on this machine (DNS-rebinding protection). Keep it off on a public
-deployment: what it shows is public anyway, but a file listing is not something to publish.
+They go through the server's own path rules and handler, so they never see more than a browser could. It is one file,
+[`lib/mcp.js`](lib/mcp.js), with no SDK: Streamable HTTP, one JSON answer per request, no sessions. It speaks both eras
+of the protocol: **2026-07-28** (`server/discover`, the version on every request, as Claude Code sends it) and
+**2025-11-25 back to 2025-03-26** (`initialize` first, as the official TypeScript SDK 1.x does), and passes the official
+[conformance tests](https://github.com/modelcontextprotocol/conformance) for the parts it has. A browser may only call it
+from a page on this machine (DNS-rebinding protection). Keep it off on a public deployment: anyone could list your files
+and call your tools.
 
 ## License
 

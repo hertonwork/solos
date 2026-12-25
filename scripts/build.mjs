@@ -35,7 +35,13 @@ for (const [name, js] of [['minim', minim], ['app', app]]) if (js.includes('</sc
 const hook = '<circle cx="100" cy="21" r="15" fill="none" stroke="var(--iron)" stroke-width="5"/><path fill="var(--iron)" d="M97 34h6v72h-6z"/>';
 if (!house.art.sun.includes(hook)) throw new Error('the sun was redrawn: its hook is not where it was');
 const sun = house.art.sun.replace(hook, ''), paint = house.palette('solos');
+// the three tools of the example, as they are in the file: what the page shows is what the file does
+const example = await read('examples', 'tools.mjs'), doors = [['dns_check', '#b5301b'], ['whois', '#0f5a5e'], ['sunset', '#17498c']];
+const tool = (name) => { const a = example.indexOf(`export const ${name} = {`); if (a < 0) throw new Error(`examples/tools.mjs has no ${name}`); return example.slice(a, example.indexOf('\n};', a) + 3); };
+const code = (js) => esc(js).replace(/(`[^`]*`|'[^']*')|\b(export|const|async|await|return)\b/g, (m, text) => text ? `<i>${m}</i>` : `<b>${m}</b>`);
 const slots = {
+  tools: doors.map(([name]) => `<pre>${code(tool(name))}</pre>`).join('\n'),
+  doors: doors.map(([name, color], i) => `<label><input class="sr" type="radio" name="door" id="door${i + 1}"${i === 2 ? ' checked' : ''}><b>${name}</b><span style="--c:${color}"><i></i></span></label>`).join(''),
   house: house.css('solos'), symbols: house.symbols, wallLight: paint.light.wall, wallDark: paint.dark.wall,
   rail: house.rail('solos', '<a class="ro-line hd m-ib" href="#does">What it does</a><a class="ro-line" href="https://github.com/hertonwork/solos">GitHub</a><a class="ro-line hd m-ib" href="https://www.npmjs.com/package/@labs_kai/solos">npm</a>'),
   foot: house.foot('solos', 'Leave the light on.'),

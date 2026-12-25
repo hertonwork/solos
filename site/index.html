@@ -80,6 +80,17 @@ h1{font-size:clamp(3.3rem,7.7vw,6.5rem)}
 .late{background:#0b2740;color:#fbf0d0;--sf2:#24496c}.late .card{box-shadow:12px 14px 0 #071a2c;--sf2:#cddcd9}
 .press{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;font-size:.95rem;font-weight:600;border-radius:var(--r);background:#0c2b2e;color:#fff}
 .agent{background:var(--field);color:#fff;border-radius:18px;padding:clamp(20px,3vw,40px);box-shadow:14px 16px 0 var(--sf2)}.agent pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(.84rem,1.1vw,.98rem);line-height:1.65}.agent .get{background:#f2b430;color:#0c2b2e}
+/* a door for an agent: three radio buttons, and :has() opens the one you picked */
+.porch{background:#cbb9ea;color:#0c2b2e;--sf2:#a893d2;padding-top:clamp(72px,10vw,150px)}.porch::after{content:"";display:block;height:clamp(40px,5vw,72px);background:var(--sf2)}
+.porch .half{align-items:end}.porch .half>div:first-child{padding-bottom:clamp(8px,5vw,72px)}.porch a{font-weight:700}
+.panes{display:grid}.panes pre{grid-area:1/1;visibility:hidden;background:#0a1c1e;color:#dfe9df;border-radius:18px;box-shadow:14px 16px 0 var(--sf2);padding:clamp(16px,2.4vw,30px) clamp(12px,2.4vw,30px);font-size:clamp(.75rem,2.9vw,1rem);letter-spacing:-.02em;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.panes i{font-style:normal;color:#8fdc9b}.panes b{font-weight:400;color:#f2b430}
+.porch:has(#door1:checked) .panes>:nth-child(1),.porch:has(#door2:checked) .panes>:nth-child(2),.porch:has(#door3:checked) .panes>:nth-child(3){visibility:visible}
+.doors{border:0;margin:clamp(30px,4vw,56px) 0 0;padding:0;display:flex;align-items:end;gap:clamp(18px,4vw,56px)}.bot{width:clamp(74px,9vw,128px);margin:0 0 -12px auto;transform:scaleX(-1)}@media(max-width:479px){.bot{display:none}}.doors label{display:grid;justify-items:center;gap:10px;cursor:pointer}.doors b{background:#17498c;color:#fff6dc;border-radius:8px;padding:.45em .7em .55em;font-size:clamp(.86rem,1.3vw,1rem);line-height:1;letter-spacing:-.02em;box-shadow:inset 0 0 0 2px #17498c,inset 0 0 0 3.5px #fff6dc}
+.doors span{display:block;width:clamp(74px,8vw,104px);aspect-ratio:1/1.9;border:8px solid #623515;border-bottom:0;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#ffd76a,#fff0b8 60%);box-shadow:9px 0 0 var(--sf2);perspective:700px}
+.doors span i{display:block;height:100%;transform-origin:0 50%;transition:transform .5s cubic-bezier(.3,1.25,.5,1);background:radial-gradient(circle at 90% 51%,#f2b430 0 4px,#0000 4.6px),linear-gradient(#0003 0 0) 16% 8%/32% 36% no-repeat,linear-gradient(#0003 0 0) 80% 8%/32% 36% no-repeat,linear-gradient(#0003 0 0) 16% 90%/32% 42% no-repeat,linear-gradient(#0003 0 0) 80% 90%/32% 42% no-repeat,var(--c)}
+.doors label:hover i{transform:rotateY(16deg)}.doors label:has(:checked) i{transform:rotateY(64deg)}.doors label:has(:focus-visible) b{outline:3px solid currentColor;outline-offset:4px;outline-color:#0c2b2e}
+@media(prefers-color-scheme:dark){.porch{background:#2b2649;color:#fbf0d0;--sf2:#1b1833}.doors label:has(:focus-visible) b{outline-color:#fbf0d0}}
+@media(prefers-reduced-motion:reduce){.doors span i{transition:none}}
 .run{padding:1rem 0;border-top:2px solid var(--sf2)}.run code{font-size:min(1em,3.9vw);font-weight:700;overflow-wrap:anywhere}
 @media(min-width:1024px){.half{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.half.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
 </style>
@@ -175,6 +186,21 @@ h1{font-size:clamp(3.3rem,7.7vw,6.5rem)}
 </dl>
 <p class="f fw g2 mt5"><button type="button" id="install" data-show="canInstall" hidden class="press an-fx" style="background:#0f5a5e">Install the app</button><button type="button" id="update" class="press an-fx">Look for a new version</button></p>
 <p class="mt4 f fw ac jb g3 an-in" data-show="updateReady" hidden><b>A new version is at the door.</b><button type="button" id="reload" class="press an-fx" style="background:#b5301b">Let it in</button></p></div>
+</div>
+</section>
+
+<section class="porch" id="tools">
+<div class="wrap mx gr g8 half">
+<div class="sy5"><h2 class="ro-show">Build a door for your agent.</h2>
+<p class="lead">Agents use tools through MCP, the Model Context Protocol. Write a function, say in one sentence what it answers, and export it. An agent can open the doors you build, and nothing else in the house.</p>
+<ul class="mt6">
+<li class="run"><code>npx @labs_kai/solos --tools tools.mjs</code><p class="small mt2">Every function the file exports is a door. No SDK, no config.</p></li>
+<li class="run"><code>claude mcp add --transport http solos http://127.0.0.1:2211/mcp</code><p class="small mt2">Tells your agent where the house is. Then you just ask: when does the sun set in Rio?</p></li>
+</ul>
+<p class="small">These three are <a href="https://github.com/hertonwork/solos/blob/main/examples/tools.mjs">examples/tools.mjs</a>. The last one is a web address that has never heard of MCP.</p></div>
+<div><div class="panes">{{tools}}</div>
+<fieldset class="doors"><legend class="sr">Which tool to read</legend>{{doors}}
+<svg class="bot" viewBox="0 0 176 150" aria-hidden="true"><ellipse cx="62" cy="142" rx="46" ry="6" fill="#0c2b2e" opacity=".18"/><path fill="#0c2b2e" d="M40 104h11v30q0 6-6 6H32q-2-9 8-9zM72 104h11v27q10 0 8 9H78q-6 0-6-6z"/><path stroke="#0c2b2e" stroke-width="5" stroke-linecap="round" d="M61 28V14"/><circle cx="61" cy="10" r="8.5" fill="#f2b430"/><rect x="12" y="24" width="98" height="88" rx="27" fill="#fff6dc"/><path fill="#e6d2a0" d="M92 25q18 5 18 26v34q0 27-27 27H62q30-2 30-32z"/><g fill="#0c2b2e"><ellipse cx="46" cy="62" rx="6.5" ry="7.5"/><ellipse cx="78" cy="62" rx="6.5" ry="7.5"/></g><g fill="#b5301b" opacity=".45"><circle cx="33" cy="79" r="7.5"/><circle cx="91" cy="79" r="7.5"/></g><path fill="none" stroke="#0c2b2e" stroke-width="4" stroke-linecap="round" d="M52 79q10 9 20 0"/><path stroke="#0c2b2e" stroke-width="7.5" stroke-linecap="round" d="M106 82l22-10"/><g transform="rotate(-12 138 68)"><path fill="#f2b430" fill-rule="evenodd" d="M138 57a11 11 0 1 0 .01 0zM138 62a6 6 0 1 1-.01 0zM149 65h25v13h-5v-4h-3v4h-5v-7h-12z"/></g><circle cx="131" cy="70" r="8" fill="#fff6dc" stroke="#0c2b2e" stroke-width="3.5"/></svg></fieldset></div>
 </div>
 </section>
 
