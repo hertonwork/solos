@@ -82,8 +82,8 @@ Export a function with a sentence that says what it answers:
 ```js
 // tools.mjs
 export const sunset = {
-  description: 'What time the sun sets today in a city.',      // how the agent knows when to use it
-  input: { city: 'A city, like Rio de Janeiro' },              // a sentence: a required string
+  description: 'When the sun sets in a city.',      // how the agent knows when to use it
+  input: { city: 'like Rio de Janeiro' },           // a sentence: a required string
   run: async ({ city }) => (await fetch(`https://wttr.in/${city}?format=%s`)).text(),
 };
 ```
@@ -96,8 +96,8 @@ claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 - The tool's name is the export's name. `input` also takes JSON Schema properties, with `optional: true` for the ones
   that can be left out. `run` returns text or JSON; what it throws reaches the agent as text, so throw a sentence that
   says what to do.
-- One tool for one question, and only the ones the job needs. The file is read when the server starts: restart after a
-  change.
+- One tool for one question, and only the ones the job needs: the agent gets what the file exports and nothing else.
+  The file is read when the server starts: restart after a change.
 - To check it, list and call it with a client before you say it works: `npx @modelcontextprotocol/inspector --cli
   http://127.0.0.1:2211/mcp --transport http --method tools/list`.
 - `examples/tools.mjs` in the repository has a DNS check, a whois that finds the email address to write to, and this one.
@@ -111,8 +111,8 @@ claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 
 Four read-only tools: `health`, `list_files`, `read_file`, `inspect` (status, headers and the start of the body for
 any path, run through the server's own handler). Use `inspect` instead of guessing how a path is answered: the SPA
-fallback, cache headers, compression and 404s are all visible in one call. These four are also there when
-you add tools of your own.
+fallback, cache headers, compression and 404s are all visible in one call. With tools of your own, add `--mcp` to
+`--tools` to keep these four.
 
 ## 2. Build a page for it
 

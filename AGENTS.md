@@ -11,8 +11,8 @@ verifies everything.
 | `lib/solos.js` | the server: `createHandler(options)` and `createServer(options)`. Path safety, MIME, caching, ETags, compression, ranges, SPA fallback, routes, errors. Options and defaults at the top | yes — add a test in the same change |
 | `lib/simple-server.js` | the old name of `solos.js`: one line that exports it again, for clones that still import it | no |
 | `server.js` | the command (`npm start`, `npx @labs_kai/solos [folder]`): flags (`--port --host --mcp --tools --verbose --help --version`) over env vars (`PORT HOST PUBLIC_DIR MCP TOOLS VERBOSE TLS_KEY TLS_CERT`) over defaults; prints the actual address; shuts down cleanly | yes — `test/cli.test.mjs` runs it as a child process |
-| `lib/mcp.js` | the MCP endpoint (`mcp: true` / `MCP=1`): POST /mcp, Streamable HTTP, stateless, both protocol eras (2026-07-28 `server/discover`; 2025-11-25…03-26 `initialize`), four read-only tools that go through the server's own `resolve()` and handler, and the owner's own tools (`mcp: { tools }` / `--tools file.mjs`, read by `readTools()`) | yes — add a test in the same change |
-| `examples/tools.mjs` | three tools to start from: a DNS check, a whois that finds the email address to write to, a web address turned into a tool. They need the internet, so CI doesn't call them: run them by hand after a change | yes |
+| `lib/mcp.js` | the MCP endpoint (`mcp: true` / `MCP=1`): POST /mcp, Streamable HTTP, stateless, both protocol eras (2026-07-28 `server/discover`; 2025-11-25…03-26 `initialize`), four read-only tools that go through the server's own `resolve()` and handler, or the owner's own tools and nothing else (`mcp: { tools }` / `--tools file.mjs`, read by `readTools()`), or both (`server: true` / `--mcp` as well) | yes — add a test in the same change |
+| `examples/tools.mjs` | three tools to start from: a DNS check, a whois that finds the email address to write to, a web address turned into a tool. They need the internet, so CI doesn't call them: run them by hand after a change. The page shows them, so `npm run build` too | yes |
 | `test/server.test.mjs`, `test/mcp.test.mjs` | `node:test` over a real socket against a temporary `public/`; raw `http` where `fetch()` would hide something (compression, odd URLs); the MCP suite speaks both eras | yes |
 | `public/` | what is served. `index.html`, `404.html` and `sw.js` are **built** from `site/`; everything else (manifest, icons, screenshots, robots) is a plain asset | built files: no — `npm run build`. Assets: yes |
 | `test/page.test.mjs`, `test/browser.mjs` | the bundled page: every house is asked for real and must answer what the page says it does; then Playwright knocks on the doors, puts the server to sleep and opens a route with the server gone | yes |
@@ -58,7 +58,8 @@ npm run fireworks       # public/lighthouse.gif (Playwright + lighthouse + Image
   there before it gets a fix.
 - **The MCP endpoint is opt-in, and its own tools are read-only.** They reach files only through `resolve()` and
   responses only through the handler, so they never see more than a browser could; none of them writes or executes. What
-  the owner's tools do is the owner's choice: they come from the file named on the command line and nowhere else.
+  the owner's tools do is the owner's choice: they come from the file named on the command line and nowhere else, and an
+  agent that gets them gets nothing more unless `--mcp` is there too. One key, not the whole ring.
 - **Both protocol eras keep working.** Claude Code speaks 2026-07-28, the TypeScript SDK 1.x speaks 2025-11-25, and the
   2.x client only accepts answers that match the schema to the letter. `test/mcp.test.mjs` covers each. Before a change
   to the endpoint ships, run a real client and the official tests against `node server.js --mcp`:

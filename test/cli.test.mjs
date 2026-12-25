@@ -76,6 +76,9 @@ test('--tools serves the functions a file exports, and says what is wrong with o
   assert.match(s.out(), /^tools {2}greet$/m);
   const r = await fetch(s.url + '/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'greet', arguments: { name: 'Ana' } } }) });
   assert.equal((await r.json()).result.content[0].text, 'hello Ana');
+  const names = async (server) => (await (await fetch(server.url + '/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) })).json()).result.tools.map((t) => t.name);
+  assert.deepEqual(await names(s), ['greet'], 'the tools in the file and nothing else');
+  assert.deepEqual(await names(await start(['dist', '--port', '0', '--tools', 'tools.mjs', '--mcp'])), ['greet', 'health', 'list_files', 'read_file', 'inspect'], '--mcp adds its own');
   for (const [file, message] of [['nope.mjs', /no tools file at "nope.mjs"/], ['none.mjs', /none.mjs exports no tools/], ['quiet.mjs', /"quiet" needs a description/]]) {
     await assert.rejects(run(process.execPath, [bin, 'dist', '--tools', file], { cwd: dir, env: { ...process.env, TOOLS: '' } }), (e) => e.code === 1 && message.test(e.stderr), file);
   }

@@ -44,8 +44,8 @@ an environment variable (flags win):
 | `-p, --port` | `PORT` | `2211` | Port to listen on (`0` picks a free one) |
 | `--host` | `HOST` | `127.0.0.1` | Bind address. `0.0.0.0` in a container or to reach it from another machine |
 | `-v, --verbose` | `VERBOSE` | off | One log line per request |
-| `--mcp` | `MCP` | off | Answer MCP clients (agents) at `/mcp` — see [MCP](#mcp) |
-| `--tools <file>` | `TOOLS` | | The same, with your own tools: a module that exports them |
+| `--mcp` | `MCP` | off | Answer MCP clients (agents) at `/mcp`, about this server — see [MCP](#mcp) |
+| `--tools <file>` | `TOOLS` | | Answer them with your own tools: a module that exports them. Add `--mcp` for both |
 | | `TLS_KEY`, `TLS_CERT` | `key.pem`, `cert.pem` | When both files exist the server speaks HTTPS |
 
 ```sh
@@ -171,15 +171,15 @@ one sentence what it answers, and export it:
 import { resolve4 } from 'node:dns/promises';
 
 export const dns_check = {
-  description: 'Where a domain points: the addresses of its website.',
-  input: { domain: 'A domain, like example.com' },
+  description: 'Where a domain points.',
+  input: { domain: 'like example.com' },
   run: ({ domain }) => resolve4(domain),
 };
 
 // a web address that has never heard of MCP
 export const sunset = {
-  description: 'What time the sun sets today in a city.',
-  input: { city: 'A city, like Rio de Janeiro' },
+  description: 'When the sun sets in a city.',
+  input: { city: 'like Rio de Janeiro' },
   run: async ({ city }) => (await fetch(`https://wttr.in/${city}?format=%s`)).text(),
 };
 ```
@@ -192,7 +192,7 @@ claude mcp add --transport http solos http://127.0.0.1:2211/mcp
 ```
 
 Now ask it: *when does the sun set in Rio?* [`examples/tools.mjs`](examples/tools.mjs) has these two and a `whois` that
-finds the email address to write to about a domain.
+finds the email to write to about a domain.
 
 * The tool's name is the name of the export. The **description** is what the agent reads to decide when to use it.
 * `input` takes a sentence for a required string, or a JSON Schema property for anything else:
@@ -200,7 +200,8 @@ finds the email address to write to about a domain.
 * Whatever `run` returns is the answer. Whatever it throws, the agent reads, so throw a sentence it can act on.
 * An agent can call what you export, and nothing else. Give it one key, not the whole ring.
 
-Four read-only tools are always there. `--mcp` turns the endpoint on with these alone (in a clone: `npm run mcp`):
+`--mcp` gives an agent four read-only tools that look at the server itself (in a clone: `npm run mcp`). With `--tools` as
+well, it gets both:
 
 | Tool | Answers |
 | --- | --- |

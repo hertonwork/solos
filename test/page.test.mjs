@@ -33,6 +33,14 @@ test('page: every house on the street says what this server really answers', asy
   } finally { server.closeAllConnections?.(); server.close(); }
 });
 
+test('page: behind each door is the code of the example, as it is in the file, and one door is open', () => {
+  const file = read('examples/tools.mjs'), shown = [...html.matchAll(/<pre>(.*?)<\/pre>/gs)].map(([, code]) => code.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+  assert.equal(shown.length, 3);
+  for (const code of shown) assert.ok(file.includes(code), code.split('\n')[0]);
+  const doors = [...html.matchAll(/<input[^>]+name="door"[^>]*>/g)].map(([tag]) => tag);
+  assert.deepEqual([doors.length, doors.filter((tag) => / checked/.test(tag)).length], [shown.length, 1]);
+});
+
 test('page: text can be read by day and by night, and the rail leads to the other three', () => {
   const { light, dark } = palette('solos'), night = { ...light, wall: '#0b2740', key: '#fbf0d0' };   // when the server sleeps
   for (const [when, c] of Object.entries({ light, dark, night }))

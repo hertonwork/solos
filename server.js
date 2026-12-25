@@ -8,8 +8,9 @@
 //   [folder]            PUBLIC_DIR   ./public if it exists, else the current folder
 //   -p, --port <n>      PORT         2211 (0 picks a free port; the line printed at start says which)
 //   --host <address>    HOST         127.0.0.1; 0.0.0.0 in a container or to reach it from another machine
-//   --mcp               MCP=1        answer MCP clients (agents) at /mcp
-//   --tools <file>      TOOLS        the same, with your own tools: a module that exports them, see lib/mcp.js
+//   --mcp               MCP=1        answer MCP clients (agents) at /mcp: four read-only tools about this server
+//   --tools <file>      TOOLS        answer them with your own tools: a module that exports them, see lib/mcp.js.
+//                                    With --mcp too, an agent gets both
 //   -v, --verbose       VERBOSE=1    log one line per request
 //                       TLS_KEY / TLS_CERT   a key and certificate; when both exist the server speaks HTTPS.
 //                                    Defaults to ./key.pem and ./cert.pem when present (`npm run cert` makes a pair).
@@ -31,9 +32,9 @@ safe paths, brotli/gzip, caching, ETags, SPA fallback for extension-less paths, 
 
   -p, --port <n>      port (env PORT, default 2211; 0 picks a free one)
       --host <addr>   bind address (env HOST, default 127.0.0.1; 0.0.0.0 to reach it from other machines)
-      --mcp           answer MCP clients (agents) at /mcp (env MCP=1)
-      --tools <file>  answer them with your own tools too: a module that exports { description, input, run }
-                      objects (env TOOLS)
+      --mcp           answer MCP clients (agents) at /mcp, about this server (env MCP=1)
+      --tools <file>  answer them with your own tools: a module that exports { description, input, run }
+                      objects (env TOOLS); add --mcp for both
   -v, --verbose       log every request (env VERBOSE=1)
   -h, --help          this help
       --version       print the version
@@ -75,7 +76,7 @@ if (toolsFile) {
   try {
     const tools = await import(pathToFileURL(path.resolve(toolsFile)));
     added = readTools(tools).map((t) => t.tool.name);
-    mcp = { tools };
+    mcp = { tools, server: mcp };
   } catch (err) { fail(`${toolsFile}: ${err.message}`); }
   if (!added.length) fail(`${toolsFile} exports no tools: export const my_tool = { description, input, run }`);
 }
