@@ -22,11 +22,16 @@ const open = async (options) => {
   return { context, page, errors };
 };
 const knock = async (page, name) => { await page.click(`.home:has(b:text-is("${name}"))`); await page.waitForFunction(() => !app.busy); };
+const still = (page) => page.evaluate(() => new Promise((ok) => { let y = -1, n = 0; const t = setInterval(() => { n = scrollY === y ? n + 1 : 0; y = scrollY; if (n > 5) { clearInterval(t); ok(); } }, 60); }));
 const said = (page) => page.evaluate(() => document.querySelector('.said').innerText.trim());
 const lit = (page) => page.evaluate(() => [...document.querySelectorAll('.home')].filter((e) => e.dataset.s === '200').map((e) => e.dataset.path).join(' '));
 try {
   for (const [name, width, colorScheme] of [['desktop', 1280, 'light'], ['phone', 390, 'light'], ['dark', 1280, 'dark']]) {
     const { context, page, errors } = await open({ viewport: { width, height: 900 }, colorScheme });
+    // a click aims at the middle of the link, and fails when something lies over it (the stars of the night did, unseen by day)
+    await page.click('a[href="#yours"]', { timeout: 3000 }).catch(() => {}); await still(page);
+    const top = await page.evaluate(() => Math.round(document.querySelector('#yours').getBoundingClientRect().top));
+    check(`${name}: the link in the first room leads to the last one`, Math.abs(top) < 3, `${top}px off`);
     await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 400) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 40)); } });
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     check(`${name}: nothing sticks out sideways`, sw <= cw, `${sw} > ${cw}`);
