@@ -18,7 +18,7 @@ verifies everything.
 | `test/page.test.mjs`, `test/browser.mjs` | the bundled page: every house is asked for real and must answer what the page says it does; then Playwright knocks on the doors, puts the server to sleep and opens a route with the server gone | yes |
 | `site/index.html`, `site/404.html` | the page templates: sscss and rotor classes, minim bindings, the state JSON, and `{{slots}}` the build fills | yes |
 | `site/street.mjs` | the nine houses (path, name, what solos answers, colors) and the sidewalk | yes, `says` is tested against the server |
-| `site/house.mjs` | the rail, the footer, the four drawings and the colors. The same file in minim, sscss, rotor and solos: change it in one, copy it to the others | yes |
+| `site/house.mjs` | the rail, the footer, the five drawings and the colors. The same file in minim, sscss, rotor, solos and radar: change it in one, copy it to the others | yes |
 | `site/app.js` | the page's own script: the street by day and by night, the meter, the `/api/health` poll, the PWA plumbing (install, update prompt, offline) | yes |
 | `site/sw.js` | the service worker template; the build fills `__VERSION__` (a hash of every precached file) and `__PRECACHE__` | yes |
 | `scripts/build.mjs` | `site/` → `public/`: fills the slots, inlines minim and `app.js`, writes the sscss and rotor rules each page uses, versions the service worker | yes |

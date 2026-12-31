@@ -2,8 +2,8 @@
 // Build the page: site/ → public/.   node scripts/build.mjs
 //
 //   site/index.html, site/404.html   page templates: sscss and rotor classes, minim bindings, and {{slots}} this file fills
-//   site/house.mjs                   the rail, the footer, the four drawings and the shared rules: the same file in minim,
-//                                    sscss, rotor and solos
+//   site/house.mjs                   the rail, the footer, the five drawings and the shared rules: the same file in minim,
+//                                    sscss, rotor, solos and radar
 //   site/street.mjs                  the houses and the sidewalk of the first screen
 //   site/app.js                      the page's own script, inlined at {{app}}
 //   site/sw.js                       service worker template → public/sw.js with VERSION and PRECACHE filled in

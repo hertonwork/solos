@@ -1,12 +1,35 @@
-// The house: what the pages of minim, sscss, rotor and solos share. One wall color each, one rail, the four things from
-// jeito.dev's front page. On each page one thing is off its peg and at work, so its peg is empty and only the shape
+// The house: what the pages of minim, sscss, rotor, solos and radar share. One wall color each, one rail, and the five things
+// from jeito.dev's front page. On each page one thing is off its peg and at work, so its peg is empty and only the shape
 // painted on the wall is left, the way a workshop marks where a tool goes. The footer hangs it back up.
 //
-// This file is the same in the four repositories (hertonwork/minim, sscss, rotor and solos). Change it in one, copy it to
+// This file is the same in the five repositories (hertonwork/minim, sscss, rotor, solos and radar). Change it in one, copy it to
 // the others.
+
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
-// ---- the four things, each hanging from (100, 0) in a 200 x 300 box, light from the left ----------------------------
+// ---- the five things, each hanging from (100, 0) in a 200 x 300 box, light from the left ----------------------------
+const dot = (x, y, r, fill, more = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${more}/>`;
+// The keeper: a lighthouse keeper with a radar screen for a face, drawn around (540, 500). radar's own page puts him to work.
+const beard = [[362, 560, 52], [382, 628, 56], [434, 682, 58], [502, 712, 60], [578, 712, 60], [646, 682, 58], [698, 628, 56], [718, 560, 52]];
+const cap = 'M390 332q-46-92 40-104q110-26 220 0q86 12 40 104z', peak = 'M382 348q158-60 316 0q-20 40-158 34t-158-34z';
+const G = '#8fe3b0', C = '#fbf0d0', INK = '#0c2b2e', RED = '#b5301b', YEL = '#f2b430';
+
+export const keeperShape = `${beard.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<circle cx="540" cy="500" r="196"/><path d="M533 122h14v110h-14z${cap}${peak}"/>`;
+export const keeperHead = (eyes, mouth, screen = '') => `<path fill="#dc9a14" d="M533 122h14v110h-14z"/>${beard.map(([x, y, r], i) => dot(x, y, r, i % 2 ? '#fffdf7' : C)).join('')}
+${dot(540, 500, 196, '#d8981f')}${dot(540, 500, 186, YEL)}${dot(540, 500, 172, INK)}${dot(540, 500, 166, '#0f5a4a')}
+<g fill="none" stroke="${G}" stroke-width="4" opacity=".45"><circle cx="540" cy="500" r="56"/><circle cx="540" cy="500" r="112"/><circle cx="540" cy="500" r="162"/><path d="M374 500h332M540 334v332"/></g>
+${screen}${dot(428, 574, 9, G)}${dot(412, 448, 7, G)}${eyes}${mouth}
+<path fill="#1f3f6e" d="${cap}"/><path fill="${YEL}" d="M390 310q150-46 300 0v40q-150-46-300 0z"/><path fill="${INK}" d="${peak}"/>
+<path fill="none" stroke="${YEL}" stroke-width="6" stroke-linecap="round" d="M540 238v32M530 248h20M521 257q4 18 19 18t19-18"/>`;
+const eye = (x, name) => `${dot(x, 476, 40, '#fffdf7')}<g${name && ` class="${name}"`}>${dot(x, 476, 20, INK)}${dot(x - 7, 468, 6, '#fff')}</g>`;
+/** `name`: a class for the pupils, on a page that moves them. */
+export const keeperEyes = (name = '') => eye(490, name) + eye(586, name);
+export const keeperGrin = `<path fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round" d="M492 548q48 74 96 0z"/><path fill="${RED}" d="M521 575q19-15 38 0q-19 17-38 0z"/>`;
+
+// In the hall he hangs from (100, 0), in the same box as the others.
+const small = (s) => `<g transform="translate(100 2) scale(.42) translate(-540 -122)">${s}</g>`;
+const hung = { shape: small(keeperShape), art: small(keeperHead(keeperEyes(), keeperGrin)) };
+
 const long = range(8).map((i) => `<path d="M88 104L100 56l12 48z" transform="rotate(${i * 45} 100 152)"/>`).join('');
 const wavy = range(8).map((i) => `<path d="M92 106q-6-11 1-19 6-7 3-18 13 9 11 20-2 9 2 17z" transform="rotate(${i * 45 + 22.5} 100 152)"/>`).join('');
 /** The outline of each thing: its shadow on the wall, and the shape left on the wall while it is in use. */
@@ -15,6 +38,7 @@ export const shape = {
   broom: '<path d="M96 20h9v140l14 14 38 122H48l38-122 10-14z"/>',
   clock: '<path d="M56 18h90v92h-9v136h7v16H58v-16h7V110h-9z"/>',
   sun: `<path d="M97 34h6v72h-6z"/><g class="rays">${long}${wavy}</g><circle cx="100" cy="152" r="52"/>`,
+  keeper: hung.shape,
 };
 export const art = {
   chair: `<g fill="var(--wood2)"><path d="M62 184h7v84h-7zM131 184h7v84h-7z"/><path d="M62 214h76v5H62zM62 244h76v5H62z"/></g>
@@ -47,17 +71,19 @@ export const art = {
 <g fill="var(--red)" opacity=".55"><circle cx="73" cy="162" r="7"/><circle cx="127" cy="162" r="7"/></g>
 <g fill="none" stroke="#0c2b2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path class="shut" d="M76 146q7 7 14 0M110 146q7 7 14 0"/><path d="M75 134q8-6 16-1M109 133q8-5 16 1M100 144l-4 15h7M86 170q14 11 28 0"/></g>
 <g class="eyes" fill="#0c2b2e"><circle cx="83" cy="147" r="5"/><circle cx="117" cy="147" r="5"/></g>`,
+  keeper: hung.art,
 };
 
-// ---- the four projects ----------------------------------------------------------------------------------------------
+// ---- the five projects ----------------------------------------------------------------------------------------------
 export const projects = [
   { name: 'minim', thing: 'chair', url: 'https://minim.herton.work/', does: 'Makes your HTML react.' },
   { name: 'sscss', thing: 'broom', url: 'https://sscss.herton.work/', does: 'Writes only the CSS you use.' },
   { name: 'rotor', thing: 'clock', url: 'https://rotor.herton.work/', does: 'Adds motion, one class at a time.' },
   { name: 'solos', thing: 'sun', url: 'https://solos.herton.work/', does: 'Serves it all from one file.' },
+  { name: 'radar', thing: 'keeper', url: 'https://radar.herton.work/', does: 'Reads a skill before your agent does.' },
 ];
 
-const cast = { chair: '20 9', broom: '20 9', clock: '20 19', sun: '10 9' };   // how far each shadow falls
+const cast = { chair: '20 9', broom: '20 9', clock: '20 19', sun: '10 9', keeper: '10 9' };   // how far each shadow falls
 /** The drawings, once per page. Everything else points at them with <use>. */
 export const symbols = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${projects.map(({ thing }) =>
   `<symbol id="${thing}" viewBox="0 0 200 300"><g class="cast" transform="translate(${cast[thing]})">${shape[thing]}</g>${art[thing]}</symbol><symbol id="${thing}-out" viewBox="0 0 200 300">${shape[thing]}</symbol>`).join('')}</svg>`;
@@ -67,7 +93,7 @@ export const thing = (name, cls = '') => `<svg viewBox="0 0 200 300"${cls && ` c
 export const rail = (here, links = '') => `<header class="hall wall">
 <div class="wrap mx f jb g5">
 <div class="f fw g5 mark"><a href="#top" class="brand nu">${here}</a>${links}</div>
-<nav aria-label="The four projects"><ul class="f pegs">${projects.map((p) => `<li><a class="nu" href="${p.name === here ? '#top' : p.url}"${p.name === here ? ' aria-current="page"' : ''}>${
+<nav aria-label="The five projects"><ul class="f pegs">${projects.map((p) => `<li><a class="nu" href="${p.name === here ? '#top' : p.url}"${p.name === here ? ' aria-current="page"' : ''}>${
   p.name === here ? `<svg viewBox="0 0 200 300" class="out" aria-hidden="true"><use href="#${p.thing}-out"/></svg>` : thing(p.thing, 'ro-swing')}<span>${p.name}</span></a></li>`).join('')}</ul></nav>
 </div>
 </header>`;
@@ -75,7 +101,7 @@ export const rail = (here, links = '') => `<header class="hall wall">
 /** The rail again, with everything back on it. */
 export const foot = (here, title, more = '') => `<footer class="wall">
 <div class="wrap mx pt9 pb7"><h2 class="ro-show">${title}</h2>${more}</div>
-<div class="shelf"><ul class="wrap mx gr c4">${projects.map((p) => `<li><a class="nu" href="${p.name === here ? '#top' : p.url}">${p.name === here ? `<i class="back">${thing(p.thing, 'ro-swing')}</i>` : thing(p.thing, 'ro-swing')}<b>${p.name}</b><span class="small">${p.does}</span></a></li>`).join('')}</ul></div>
+<div class="shelf"><ul class="wrap mx gr c5">${projects.map((p) => `<li><a class="nu" href="${p.name === here ? '#top' : p.url}">${p.name === here ? `<i class="back">${thing(p.thing, 'ro-swing')}</i>` : thing(p.thing, 'ro-swing')}<b>${p.name}</b><span class="small">${p.does}</span></a></li>`).join('')}</ul></div>
 <p class="wrap mx small pt7 pb5 fine">See them together at <a href="https://jeito.dev/">jeito.dev</a>, as skills your coding agent can learn. Designed and built by <a href="https://herton.work/">Herton Fontineli</a>, MIT license.</p>
 <p class="giant ro-letters" aria-hidden="true" data-word="${here}">${[...here].map((c) => `<span>${c}</span>`).join('')}</p>
 </footer>`;
@@ -91,6 +117,7 @@ const paint = {
   sscss: { light: { wall: '#0f5a5e', wall2: '#0a4346', out: '#1d7377', rail: '#f2b430', rail2: '#b98112', key: '#fbf0d0', iron: '#0a3033' }, dark: { wall: '#0c3336', wall2: '#07211f', out: '#16484c' } },
   rotor: { light: { wall: '#f5ab90', wall2: '#da846a', out: '#e59479' }, dark: { wall: '#3d1f1c', wall2: '#291210', out: '#552d29' } },
   solos: { light: { wall: '#93d5e3', wall2: '#66b3c5', out: '#7cc4d4' }, dark: { wall: '#0b2740', wall2: '#071a2c', out: '#15385a' } },
+  radar: { light: { wall: '#123b36', wall2: '#0b2825', out: '#1d514a', key: '#fbf0d0', iron: '#3d7276' }, dark: { wall: '#0e312d', wall2: '#081f1c', out: '#1a4741' } },
 };
 /** Every color of a page, by day and by night. The tests read contrast from here. */
 export const palette = (here) => ({ light: { ...base.light, ...paint[here].light }, dark: { ...base.dark, ...paint[here].dark } });
@@ -98,7 +125,7 @@ const vars = (o) => Object.entries(o).map(([k, v]) => `--${k}:${v}`).join(';');
 const lum = (h) => { const x = h.length === 4 ? [...h.slice(1)].map((c) => c + c) : h.slice(1).match(/../g); const [r, g, b] = x.map((c) => { const v = parseInt(c, 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
 
-/** The rules the four pages share. sscss does the rest. `--key` is ink that is safe on this page's wall. */
+/** The rules the five pages share. sscss does the rest. `--key` is ink that is safe on this page's wall. */
 export const css = (here) => { const p = palette(here); return `:root{${vars(p.light)};--r:10px;--wood:#8a4f24;--wood2:#623515;--red:#b5301b;--red2:#8b2110;--straw2:#ecd28a;--straw3:#a67c25;--brass:#f2b430}
 @media(prefers-color-scheme:dark){:root{${vars(p.dark)}}}
 html{scroll-behavior:smooth;overflow-x:clip}
@@ -141,10 +168,10 @@ footer{overflow:clip;content-visibility:auto;contain-intrinsic-block-size:auto 1
 .pend{transform-origin:100px 124px;animation:pend 1.6s ease-in-out infinite alternate}@keyframes pend{from{transform:rotate(5deg)}to{transform:rotate(-5deg)}}
 /* five letters that read the same from both ends, so they climb from both ends */
 .giant{font-weight:800;letter-spacing:-.05em;line-height:1;padding:.02em 0 .1em;white-space:nowrap;max-width:none;text-align:center}
-.giant[data-word=minim]{font-size:32vw}.giant[data-word=sscss]{font-size:36vw}.giant[data-word=rotor]{font-size:39vw}.giant[data-word=solos]{font-size:37vw}
+.giant[data-word=minim]{font-size:32vw}.giant[data-word=sscss]{font-size:36vw}.giant[data-word=rotor]{font-size:39vw}.giant[data-word=solos]{font-size:37vw}.giant[data-word=radar]{font-size:38vw}
 .giant.ro-letters>:nth-child(5){--i:0}.giant.ro-letters>:nth-child(2),.giant.ro-letters>:nth-child(4){--i:2}.giant.ro-letters>:nth-child(3){--i:4}
 @media(min-width:1024px){.head{grid-template-columns:minmax(0,8fr) minmax(0,5fr);align-items:end}}
-@media(max-width:560px){footer{contain-intrinsic-block-size:auto 690px}.mark{flex-direction:column;gap:.2rem}.mark>:not(.brand){font-size:.94rem}.pegs{margin-right:-6px}.pegs a{width:52px;font-size:.8rem}.pegs svg{width:40px;height:60px}.shelf .small{display:none}.shelf b{font-size:1rem}.cmd.r{font-size:min(.95rem,3.3vw);padding-inline:.9rem;gap:.7rem}}`; };
+@media(max-width:560px){footer{contain-intrinsic-block-size:auto 690px}.mark{flex-direction:column;gap:.2rem}.mark>:not(.brand){font-size:.94rem}.pegs{margin-right:-6px}.pegs a{width:45px;font-size:.8rem}.pegs svg{width:36px;height:54px}.shelf .small{display:none}.shelf b{font-size:1rem}.cmd.r{font-size:min(.95rem,3.3vw);padding-inline:.9rem;gap:.7rem}}`; };
 
 const tick = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l4 4 8-10"/></svg>';
 /** A command people can copy: press it and it is on the clipboard. */
