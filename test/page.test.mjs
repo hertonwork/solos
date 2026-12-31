@@ -41,7 +41,7 @@ test('page: behind each door is the code of the example, as it is in the file, a
   assert.deepEqual([doors.length, doors.filter((tag) => / checked/.test(tag)).length], [shown.length, 1]);
 });
 
-test('page: text can be read by day and by night, and the rail leads to the other three', () => {
+test('page: text can be read by day and by night, and the rail leads to the other four', () => {
   const { light, dark } = palette('solos'), night = { ...light, wall: '#0b2740', key: '#fbf0d0' };   // when the server sleeps
   for (const [when, c] of Object.entries({ light, dark, night }))
     for (const [ink, on] of [['key', 'wall'], ['ink', 'bg'], ['ink', 'sf'], ['mut', 'bg'], ['mut', 'sf']]) assert.ok(ratio(c[ink], c[on]) >= 4.5, `${when}: ${ink} on ${on} is ${ratio(c[ink], c[on]).toFixed(2)}`);
